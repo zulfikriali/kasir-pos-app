@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { logout } from "@/actions/auth";
 import type { SessionPayload } from "@/lib/session";
+import { STORE_NAME } from "@/lib/config";
 
 export function Nav({ session }: { session: SessionPayload }) {
   const links = [
@@ -17,7 +18,7 @@ export function Nav({ session }: { session: SessionPayload }) {
   return (
     <header className="no-print border-b bg-white">
       <div className="mx-auto flex max-w-7xl items-center gap-6 px-4 py-3">
-        <span className="text-lg font-bold text-emerald-700">Kasir POS</span>
+        <span className="text-lg font-bold text-emerald-700">{STORE_NAME}</span>
         <nav className="flex gap-1 text-sm">
           {links.map((l) => (
             <Link key={l.href} href={l.href} className="rounded-md px-3 py-1.5 hover:bg-slate-100">

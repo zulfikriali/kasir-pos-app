@@ -26,7 +26,7 @@ npm run dev                       # http://localhost:3000
 2. Tambahkan database: tab **Storage** → Neon / Postgres (Marketplace). `DATABASE_URL` terisi otomatis
    (jika nama variabelnya `POSTGRES_URL`, buat `DATABASE_URL` dengan nilai yang sama).
 3. Tambahkan Environment Variables: `SESSION_SECRET` (`openssl rand -base64 32`),
-   opsional `NEXT_PUBLIC_STORE_NAME` (nama toko di struk).
+   opsional `NEXT_PUBLIC_STORE_NAME` (menimpa nama toko; bawaan: "Toko Barokah Abadi", diatur di `lib/config.ts`).
 4. Jalankan migrasi & buat admin **sekali** dari komputer Anda, dengan `DATABASE_URL` milik Vercel:
    ```bash
    DATABASE_URL="postgres://..." npm run db:migrate
