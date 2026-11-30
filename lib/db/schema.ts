@@ -57,7 +57,10 @@ export const sales = pgTable(
     userId: integer("user_id").references(() => users.id),
     subtotal: integer("subtotal").notNull(),
     discount: integer("discount").notNull().default(0),
-    total: integer("total").notNull(),
+    // Pengiriman: diantar pegawai toko; biaya antar masuk ke toko (ikut omzet dan laba)
+    delivery: boolean("delivery").notNull().default(false),
+    deliveryFee: integer("delivery_fee").notNull().default(0),
+    total: integer("total").notNull(), // = subtotal - discount + deliveryFee
     paid: integer("paid").notNull(),
     change: integer("change").notNull().default(0),
     paymentMethod: text("payment_method", { enum: ["tunai", "qris", "transfer"] })

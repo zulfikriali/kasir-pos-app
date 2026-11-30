@@ -22,6 +22,8 @@ export function Pos({ products }: { products: P[] }) {
   const [category, setCategory] = useState("Semua");
   const [cart, setCart] = useState<Record<number, number>>({});
   const [discount, setDiscount] = useState(0);
+  const [delivery, setDelivery] = useState(false);
+  const [deliveryFeeText, setDeliveryFeeText] = useState("");
   const [method, setMethod] = useState<Method>("tunai");
   const [paid, setPaid] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -43,7 +45,9 @@ export function Pos({ products }: { products: P[] }) {
     .filter((l) => l.p);
   const subtotal = lines.reduce((s, l) => s + l.p.price * l.qty, 0);
   const disc = Math.min(Math.max(discount, 0), subtotal);
-  const total = subtotal - disc;
+  // Biaya antar: ketik bebas, hanya angka yang dipakai ("1.000" -> 1000); hanya berlaku bila dicentang
+  const deliveryFee = delivery ? Number(deliveryFeeText.replace(/\D/g, "")) || 0 : 0;
+  const total = subtotal - disc + deliveryFee;
   const paidAmount = method === "tunai" ? paid : total;
   const change = paidAmount - total;
 
@@ -64,6 +68,8 @@ export function Pos({ products }: { products: P[] }) {
   function reset() {
     setCart({});
     setDiscount(0);
+    setDelivery(false);
+    setDeliveryFeeText("");
     setPaid(0);
     setMethod("tunai");
     setError(null);
@@ -88,6 +94,8 @@ export function Pos({ products }: { products: P[] }) {
       const res = await checkout({
         items: lines.map((l) => ({ productId: l.p.id, qty: l.qty })),
         discount: disc,
+        delivery,
+        deliveryFee,
         paid: paidAmount,
         paymentMethod: method,
       });
@@ -191,6 +199,34 @@ export function Pos({ products }: { products: P[] }) {
               className={`${inputCls} w-32 text-right`}
             />
           </label>
+          <label className="flex cursor-pointer items-center gap-2 font-medium">
+            <input
+              type="checkbox"
+              checked={delivery}
+              onChange={(e) => {
+                setDelivery(e.target.checked);
+                if (!e.target.checked) setDeliveryFeeText("");
+              }}
+              className="size-4 accent-emerald-600"
+            />
+            Kirim / diantar
+          </label>
+          {delivery && (
+            <label className="flex items-center justify-between gap-2">
+              Biaya antar (Rp)
+              <input
+                type="text"
+                inputMode="numeric"
+                value={deliveryFeeText}
+                onChange={(e) => setDeliveryFeeText(e.target.value)}
+                placeholder="0"
+                maxLength={9}
+                autoFocus
+                aria-label="Biaya antar"
+                className={`${inputCls} w-32 text-right`}
+              />
+            </label>
+          )}
           <div className="flex items-center justify-between text-lg font-bold">
             <span>Total</span>
             <span>{formatRupiah(total)}</span>

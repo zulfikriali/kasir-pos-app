@@ -15,6 +15,8 @@ export default async function RiwayatPage() {
       total: schema.sales.total,
       paymentMethod: schema.sales.paymentMethod,
       status: schema.sales.status,
+      delivery: schema.sales.delivery,
+      deliveryFee: schema.sales.deliveryFee,
       createdAt: schema.sales.createdAt,
       cashier: schema.users.name,
     })
@@ -44,7 +46,17 @@ export default async function RiwayatPage() {
           <tbody className="divide-y">
             {rows.map((r) => (
               <tr key={r.id}>
-                <td className="p-3 font-medium">{r.invoiceNo}</td>
+                <td className="p-3 font-medium">
+                  {r.invoiceNo}
+                  {r.delivery && (
+                    <span
+                      className="ml-2 rounded-full bg-sky-50 px-2 py-0.5 text-xs font-medium text-sky-700"
+                      title={`Biaya antar ${formatRupiah(r.deliveryFee)}`}
+                    >
+                      Diantar
+                    </span>
+                  )}
+                </td>
                 <td className="p-3">{formatDateTime(r.createdAt)}</td>
                 <td className="p-3">{r.cashier ?? "—"}</td>
                 <td className="p-3 capitalize">{r.paymentMethod}</td>

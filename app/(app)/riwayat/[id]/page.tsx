@@ -45,6 +45,7 @@ export default async function StrukPage({ params }: { params: Promise<{ id: stri
           <div>{formatDateTime(sale.createdAt)}</div>
           <div>{sale.invoiceNo}</div>
           <div>Kasir: {cashier?.name ?? "—"}</div>
+          {sale.delivery && <div className="font-bold">** DIANTAR **</div>}
         </div>
         <hr className="border-dashed" />
         {items.map((it) => (
@@ -61,6 +62,7 @@ export default async function StrukPage({ params }: { params: Promise<{ id: stri
         <hr className="border-dashed" />
         <Line label="Subtotal" value={formatRupiah(sale.subtotal)} />
         {sale.discount > 0 && <Line label="Diskon" value={`-${formatRupiah(sale.discount)}`} />}
+        {sale.delivery && <Line label="Biaya antar" value={formatRupiah(sale.deliveryFee)} />}
         <Line label="TOTAL" value={formatRupiah(sale.total)} bold />
         <Line label={`Bayar (${sale.paymentMethod})`} value={formatRupiah(sale.paid)} />
         <Line label="Kembali" value={formatRupiah(sale.change)} />
