@@ -18,7 +18,9 @@ export default async function LaporanPage() {
     SELECT ${DAY} AS day,
            count(DISTINCT s.id)::int AS trx,
            coalesce(sum(s.total), 0)::int AS revenue,
-           coalesce(sum(p.profit), 0)::int AS profit
+           coalesce(sum(s.delivery_fee), 0)::int AS delivery_fee,
+           -- laba kotor = (harga jual - modal) barang + biaya antar (diantar pegawai sendiri, uang masuk toko)
+           (coalesce(sum(p.profit), 0) + coalesce(sum(s.delivery_fee), 0))::int AS profit
     FROM sales s
     LEFT JOIN (
       SELECT sale_id, sum((price - cost) * qty) AS profit FROM sale_items GROUP BY sale_id
@@ -48,18 +50,19 @@ export default async function LaporanPage() {
 
       <div className="grid gap-3 sm:grid-cols-3">
         <Card label="Omzet hari ini" value={formatRupiah(Number(today?.revenue ?? 0))} />
-        <Card label="Laba kotor hari ini" value={formatRupiah(Number(today?.profit ?? 0))} />
+        <Card label="Laba kotor hari ini (termasuk biaya antar)" value={formatRupiah(Number(today?.profit ?? 0))} />
         <Card label="Transaksi hari ini" value={String(today?.trx ?? 0)} />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Section title="7 hari terakhir">
           <Table
-            head={["Tanggal", "Transaksi", "Omzet", "Laba"]}
+            head={["Tanggal", "Transaksi", "Omzet", "Biaya antar", "Laba"]}
             rows={daily.map((d) => [
               String(d.day).slice(0, 10),
               String(d.trx),
               formatRupiah(Number(d.revenue)),
+              formatRupiah(Number(d.delivery_fee)),
               formatRupiah(Number(d.profit)),
             ])}
           />

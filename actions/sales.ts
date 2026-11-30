@@ -11,6 +11,8 @@ const checkoutSchema = z.object({
     .array(z.object({ productId: z.number().int().positive(), qty: z.number().int().min(1).max(9999) }))
     .min(1, "Keranjang kosong"),
   discount: z.number().int().min(0).default(0),
+  delivery: z.boolean().default(false),
+  deliveryFee: z.number().int().min(0).max(100_000_000).default(0),
   paid: z.number().int().min(0),
   paymentMethod: z.enum(["tunai", "qris", "transfer"]),
 });
@@ -24,7 +26,9 @@ export async function checkout(input: CheckoutInput): Promise<CheckoutResult> {
   const session = await requireSession();
   const parsed = checkoutSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
-  const { discount, paymentMethod } = parsed.data;
+  const { discount, paymentMethod, delivery } = parsed.data;
+  // Biaya antar hanya berlaku bila opsi kirim dicentang
+  const deliveryFee = delivery ? parsed.data.deliveryFee : 0;
 
   // Gabungkan baris duplikat
   const qtyById = new Map<number, number>();
@@ -47,7 +51,7 @@ export async function checkout(input: CheckoutInput): Promise<CheckoutResult> {
       });
 
       if (discount > subtotal) throw new CheckoutError("Diskon melebihi total belanja");
-      const total = subtotal - discount;
+      const total = subtotal - discount + deliveryFee; // diskon hanya memotong harga barang
       const paid = paymentMethod === "tunai" ? parsed.data.paid : total;
       if (paid < total) throw new CheckoutError("Uang yang dibayarkan kurang");
 
@@ -70,6 +74,8 @@ export async function checkout(input: CheckoutInput): Promise<CheckoutResult> {
           userId: session.userId,
           subtotal,
           discount,
+          delivery,
+          deliveryFee,
           total,
           paid,
           change: paid - total,
