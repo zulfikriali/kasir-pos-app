@@ -7,6 +7,9 @@ export const dynamic = "force-dynamic";
 
 export default async function ProdukPage() {
   await requireAdmin();
-  const products = await db.select().from(schema.products).orderBy(asc(schema.products.name));
-  return <ProductManager products={products} />;
+  const [products, categories] = await Promise.all([
+    db.select().from(schema.products).orderBy(asc(schema.products.name)),
+    db.select().from(schema.categories).orderBy(asc(schema.categories.name)),
+  ]);
+  return <ProductManager products={products} categories={categories.map((c) => c.name)} />;
 }
