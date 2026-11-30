@@ -4,6 +4,7 @@ import { requireSession } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
 import { formatDateTime, formatRupiah } from "@/lib/format";
 import { PrintButton, VoidButton } from "./actions";
+import { STORE_NAME } from "@/lib/config";
 
 export const dynamic = "force-dynamic";
 
@@ -40,7 +41,7 @@ export default async function StrukPage({ params }: { params: Promise<{ id: stri
       )}
       <div className={`space-y-2 rounded-lg border bg-white p-4 font-mono text-xs ${sale.status === "batal" ? "opacity-60" : ""}`}>
         <div className="text-center">
-          <div className="text-base font-bold">{process.env.NEXT_PUBLIC_STORE_NAME ?? "Toko Saya"}</div>
+          <div className="text-base font-bold">{STORE_NAME}</div>
           <div>{formatDateTime(sale.createdAt)}</div>
           <div>{sale.invoiceNo}</div>
           <div>Kasir: {cashier?.name ?? "—"}</div>
