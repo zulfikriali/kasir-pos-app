@@ -1,13 +1,15 @@
 "use client";
 
 import { useActionState, useEffect, useState, useTransition } from "react";
-import { addCategory } from "@/actions/categories";
+import { addCategory, deleteCategory, renameCategory } from "@/actions/categories";
 import { saveProduct, setProductActive } from "@/actions/products";
 import { Button, Field, inputCls } from "@/components/ui";
 import { formatRupiah } from "@/lib/format";
 import type { Product } from "@/lib/db/schema";
 
-export function ProductManager({ products, categories }: { products: Product[]; categories: string[] }) {
+type CategoryRow = { id: number; name: string; count: number };
+
+export function ProductManager({ products, categories }: { products: Product[]; categories: CategoryRow[] }) {
   const [editing, setEditing] = useState<Product | "new" | null>(null);
   const [showCategories, setShowCategories] = useState(false);
   const [query, setQuery] = useState("");
@@ -83,7 +85,7 @@ export function ProductManager({ products, categories }: { products: Product[]; 
         <ProductForm
           key={editing === "new" ? "new" : editing.id}
           product={editing === "new" ? null : editing}
-          categories={categories}
+          categories={categories.map((c) => c.name)}
           onClose={() => setEditing(null)}
         />
       )}
@@ -236,20 +238,18 @@ function CategoryAdd({
   );
 }
 
-function CategoryModal({ categories, onClose }: { categories: string[]; onClose: () => void }) {
+function CategoryModal({ categories, onClose }: { categories: CategoryRow[]; onClose: () => void }) {
   const [added, setAdded] = useState<string | null>(null);
   return (
     <div className="fixed inset-0 z-10 flex items-center justify-center bg-black/40 p-4">
-      <div className="flex max-h-[85vh] w-full max-w-md flex-col gap-3 rounded-2xl bg-white p-6 shadow-xl">
+      <div className="flex max-h-[85vh] w-full max-w-lg flex-col gap-3 rounded-2xl bg-white p-6 shadow-xl">
         <h3 className="text-lg font-bold">Jenis kategori</h3>
         <CategoryAdd onAdded={setAdded} />
         {added && <p className="text-sm text-emerald-700">Kategori &ldquo;{added}&rdquo; ditambahkan.</p>}
         <p className="text-sm text-slate-500">{categories.length} kategori</p>
-        <ul className="flex flex-wrap gap-2 overflow-auto">
+        <ul className="divide-y overflow-auto rounded-xl border">
           {categories.map((c) => (
-            <li key={c} className="rounded-full border bg-slate-50 px-3 py-1 text-sm">
-              {c}
-            </li>
+            <CategoryItem key={c.id} category={c} />
           ))}
         </ul>
         <div className="flex justify-end">
@@ -259,5 +259,97 @@ function CategoryModal({ categories, onClose }: { categories: string[]; onClose:
         </div>
       </div>
     </div>
+  );
+}
+
+function CategoryItem({ category }: { category: CategoryRow }) {
+  const [mode, setMode] = useState<"view" | "edit" | "delete">("view");
+  const [name, setName] = useState(category.name);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  function save() {
+    setError(null);
+    startTransition(async () => {
+      const res = await renameCategory(category.id, name);
+      if (res.ok) {
+        setMode("view");
+        if (res.name) setName(res.name);
+      } else {
+        setError(res.error);
+      }
+    });
+  }
+
+  function remove() {
+    setError(null);
+    startTransition(async () => {
+      const res = await deleteCategory(category.id);
+      if (!res.ok) {
+        setError(res.error);
+        setMode("view");
+      }
+    });
+  }
+
+  return (
+    <li className="space-y-1 px-3 py-2 text-sm">
+      <div className="flex items-center gap-2">
+        {mode === "edit" ? (
+          <>
+            <input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") save();
+                if (e.key === "Escape") {
+                  setName(category.name);
+                  setMode("view");
+                }
+              }}
+              maxLength={40}
+              autoFocus
+              aria-label={`Nama baru untuk ${category.name}`}
+              className={inputCls}
+            />
+            <Button onClick={save} disabled={pending || name.trim().length < 2}>
+              {pending ? "…" : "Simpan"}
+            </Button>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setName(category.name);
+                setError(null);
+                setMode("view");
+              }}
+            >
+              Batal
+            </Button>
+          </>
+        ) : mode === "delete" ? (
+          <>
+            <span className="flex-1 text-red-600">Hapus &ldquo;{category.name}&rdquo;?</span>
+            <Button variant="danger" onClick={remove} disabled={pending}>
+              {pending ? "…" : "Ya, hapus"}
+            </Button>
+            <Button variant="ghost" onClick={() => setMode("view")} disabled={pending}>
+              Batal
+            </Button>
+          </>
+        ) : (
+          <>
+            <span className="flex-1 font-medium">{category.name}</span>
+            <span className="text-xs text-slate-500">{category.count} produk</span>
+            <Button variant="ghost" onClick={() => setMode("edit")} aria-label={`Ubah ${category.name}`}>
+              Ubah
+            </Button>
+            <Button variant="danger" onClick={() => setMode("delete")} aria-label={`Hapus ${category.name}`}>
+              Hapus
+            </Button>
+          </>
+        )}
+      </div>
+      {error && <p className="text-red-600">{error}</p>}
+    </li>
   );
 }
