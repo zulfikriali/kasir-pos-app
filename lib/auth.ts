@@ -1,6 +1,8 @@
 import "server-only";
+import { eq } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { db, schema } from "./db";
 import { SESSION_COOKIE, verifySession, type SessionPayload } from "./session";
 
 export async function getSession(): Promise<SessionPayload | null> {
@@ -8,10 +10,25 @@ export async function getSession(): Promise<SessionPayload | null> {
   return verifySession(store.get(SESSION_COOKIE)?.value);
 }
 
+// Token JWT hanya membuktikan identitas. Status aktif, nama, dan role selalu
+// dibaca ulang dari database, sehingga akun yang dinonaktifkan atau diubah
+// rolenya langsung berlaku tanpa menunggu token kedaluwarsa.
 export async function requireSession(): Promise<SessionPayload> {
   const s = await getSession();
   if (!s) redirect("/login");
-  return s;
+  const [user] = await db
+    .select({
+      id: schema.users.id,
+      username: schema.users.username,
+      name: schema.users.name,
+      role: schema.users.role,
+      active: schema.users.active,
+    })
+    .from(schema.users)
+    .where(eq(schema.users.id, s.userId))
+    .limit(1);
+  if (!user || !user.active) redirect("/logout");
+  return { userId: user.id, username: user.username, name: user.name, role: user.role };
 }
 
 export async function requireAdmin(): Promise<SessionPayload> {

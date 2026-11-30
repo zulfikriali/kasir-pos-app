@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
 import { formatDateTime, formatRupiah } from "@/lib/format";
-import { PrintButton } from "./print-button";
+import { PrintButton, VoidButton } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -27,10 +27,18 @@ export default async function StrukPage({ params }: { params: Promise<{ id: stri
 
   return (
     <div className="mx-auto max-w-xs space-y-3">
-      <div className="no-print flex justify-end">
+      <div className="no-print flex justify-end gap-2">
+        {session.role === "admin" && sale.status === "selesai" && <VoidButton saleId={sale.id} />}
         <PrintButton />
       </div>
-      <div className="space-y-2 rounded-lg border bg-white p-4 font-mono text-xs">
+      {sale.status === "batal" && (
+        <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+          <div className="font-bold">TRANSAKSI DIBATALKAN</div>
+          <div>{sale.voidedAt ? formatDateTime(sale.voidedAt) : ""}</div>
+          <div>Alasan: {sale.voidReason}</div>
+        </div>
+      )}
+      <div className={`space-y-2 rounded-lg border bg-white p-4 font-mono text-xs ${sale.status === "batal" ? "opacity-60" : ""}`}>
         <div className="text-center">
           <div className="text-base font-bold">{process.env.NEXT_PUBLIC_STORE_NAME ?? "Toko Saya"}</div>
           <div>{formatDateTime(sale.createdAt)}</div>

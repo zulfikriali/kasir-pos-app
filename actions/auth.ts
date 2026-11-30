@@ -20,6 +20,7 @@ export async function login(_prev: { error?: string } | undefined, formData: For
 
   const ok = user && (await verifyPassword(password, user.passwordHash));
   if (!user || !ok) return { error: "Username atau password salah" };
+  if (!user.active) return { error: "Akun ini dinonaktifkan. Hubungi admin." };
 
   const token = await signSession({
     userId: user.id,
