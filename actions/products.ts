@@ -1,0 +1,69 @@
+"use server";
+
+import { eq } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { requireAdmin } from "@/lib/auth";
+import { db, schema } from "@/lib/db";
+
+const productSchema = z.object({
+  name: z.string().trim().min(1, "Nama wajib diisi").max(120),
+  sku: z.string().trim().max(60).optional().transform((v) => v || null),
+  category: z.string().trim().min(1).max(60).default("Umum"),
+  price: z.coerce.number().int().min(0, "Harga jual tidak valid"),
+  cost: z.coerce.number().int().min(0, "Harga modal tidak valid").default(0),
+  stock: z.coerce.number().int().min(0, "Stok tidak valid").default(0),
+  trackStock: z.boolean(),
+});
+
+export type ProductFormState = { error?: string; ok?: boolean };
+
+function parse(formData: FormData) {
+  return productSchema.safeParse({
+    name: formData.get("name"),
+    sku: formData.get("sku") ?? "",
+    category: formData.get("category") || "Umum",
+    price: formData.get("price"),
+    cost: formData.get("cost") || 0,
+    stock: formData.get("stock") || 0,
+    trackStock: formData.get("trackStock") === "on",
+  });
+}
+
+function dbError(e: unknown): string {
+  const msg = e instanceof Error ? `${e.message} ${(e as { cause?: Error }).cause?.message ?? ""}` : "";
+  if (msg.includes("products_sku_unique")) return "SKU / barcode sudah dipakai produk lain";
+  return "Gagal menyimpan produk";
+}
+
+export async function saveProduct(
+  _prev: ProductFormState | undefined,
+  formData: FormData,
+): Promise<ProductFormState> {
+  await requireAdmin();
+  const parsed = parse(formData);
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+
+  const id = Number(formData.get("id") || 0);
+  try {
+    if (id) {
+      await db.update(schema.products).set(parsed.data).where(eq(schema.products.id, id));
+    } else {
+      await db.insert(schema.products).values(parsed.data);
+    }
+  } catch (e) {
+    return { error: dbError(e) };
+  }
+  revalidatePath("/produk");
+  revalidatePath("/");
+  return { ok: true };
+}
+
+// Produk yang sudah pernah terjual tidak dihapus, hanya dinonaktifkan,
+// supaya riwayat transaksi tetap utuh.
+export async function setProductActive(id: number, active: boolean) {
+  await requireAdmin();
+  await db.update(schema.products).set({ active }).where(eq(schema.products.id, id));
+  revalidatePath("/produk");
+  revalidatePath("/");
+}

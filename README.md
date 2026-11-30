@@ -1,0 +1,45 @@
+# Kasir POS
+
+Aplikasi point of sale untuk toko — **Next.js 16 (App Router) + PostgreSQL + Drizzle ORM**, siap deploy ke **Vercel**.
+
+## Fitur
+- **Kasir**: cari produk / scan barcode (Enter), keranjang, diskon, bayar tunai/QRIS/transfer, kembalian otomatis, cetak struk
+- **Stok**: berkurang otomatis & atomik saat transaksi; penjualan ditolak bila stok tidak cukup
+- **Produk** (admin): tambah/edit/nonaktifkan, harga jual & modal, kategori, SKU, lacak stok on/off
+- **Riwayat & struk**: kasir hanya melihat transaksinya sendiri, admin melihat semua
+- **Laporan** (admin): omzet & laba kotor harian, 7 hari terakhir, produk terlaris, stok menipis
+- **Login** dengan role `admin` / `kasir`; harga selalu diambil dari database (tidak bisa dimanipulasi dari browser)
+
+## Menjalankan lokal
+```bash
+npm install
+cp .env.example .env.local        # isi DATABASE_URL, SESSION_SECRET, ADMIN_PASSWORD
+npm run db:migrate                # buat tabel
+SEED_DEMO=1 npm run db:seed       # buat admin (+ produk contoh jika SEED_DEMO=1)
+npm run dev                       # http://localhost:3000
+```
+
+## Deploy ke Vercel
+1. Push repo ke GitHub, lalu **Import** di Vercel.
+2. Tambahkan database: tab **Storage** → Neon / Postgres (Marketplace). `DATABASE_URL` terisi otomatis
+   (jika nama variabelnya `POSTGRES_URL`, buat `DATABASE_URL` dengan nilai yang sama).
+3. Tambahkan Environment Variables: `SESSION_SECRET` (`openssl rand -base64 32`),
+   opsional `NEXT_PUBLIC_STORE_NAME` (nama toko di struk).
+4. Jalankan migrasi & buat admin **sekali** dari komputer Anda, dengan `DATABASE_URL` milik Vercel:
+   ```bash
+   DATABASE_URL="postgres://..." npm run db:migrate
+   DATABASE_URL="postgres://..." ADMIN_PASSWORD="passwordkuat" npm run db:seed
+   ```
+5. Deploy. Selesai.
+
+## Mengubah skema database
+Edit `lib/db/schema.ts` → `npm run db:generate` → `npm run db:migrate` → commit folder `drizzle/`.
+
+## Struktur
+```
+actions/      server actions (login, produk, checkout)
+app/(app)/    halaman terproteksi: kasir, produk, riwayat, laporan
+lib/db/       skema & koneksi Drizzle
+proxy.ts      redirect ke /login bila belum masuk
+scripts/      migrate & seed
+```

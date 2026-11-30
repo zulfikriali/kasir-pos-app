@@ -1,0 +1,287 @@
+"use client";
+
+import Link from "next/link";
+import { useMemo, useRef, useState, useTransition } from "react";
+import { checkout } from "@/actions/sales";
+import { Button, inputCls } from "@/components/ui";
+import { formatRupiah } from "@/lib/format";
+
+type P = {
+  id: number;
+  sku: string | null;
+  name: string;
+  category: string;
+  price: number;
+  stock: number;
+  trackStock: boolean;
+};
+type Method = "tunai" | "qris" | "transfer";
+
+export function Pos({ products }: { products: P[] }) {
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("Semua");
+  const [cart, setCart] = useState<Record<number, number>>({});
+  const [discount, setDiscount] = useState(0);
+  const [method, setMethod] = useState<Method>("tunai");
+  const [paid, setPaid] = useState(0);
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState<{ id: number; invoiceNo: string; change: number } | null>(null);
+  const [pending, startTransition] = useTransition();
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  const byId = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
+  const categories = useMemo(() => ["Semua", ...new Set(products.map((p) => p.category))], [products]);
+
+  const filtered = products.filter((p) => {
+    if (category !== "Semua" && p.category !== category) return false;
+    const q = query.trim().toLowerCase();
+    return !q || p.name.toLowerCase().includes(q) || (p.sku ?? "").toLowerCase().includes(q);
+  });
+
+  const lines = Object.entries(cart)
+    .map(([id, qty]) => ({ p: byId.get(Number(id))!, qty }))
+    .filter((l) => l.p);
+  const subtotal = lines.reduce((s, l) => s + l.p.price * l.qty, 0);
+  const disc = Math.min(Math.max(discount, 0), subtotal);
+  const total = subtotal - disc;
+  const paidAmount = method === "tunai" ? paid : total;
+  const change = paidAmount - total;
+
+  function setQty(p: P, qty: number) {
+    if (qty > 0 && p.trackStock && qty > p.stock) {
+      setError(`Stok "${p.name}" hanya ${p.stock}`);
+      return;
+    }
+    setError(null);
+    setCart((c) => {
+      const next = { ...c };
+      if (qty > 0) next[p.id] = qty;
+      else delete next[p.id];
+      return next;
+    });
+  }
+  const add = (p: P) => setQty(p, (cart[p.id] ?? 0) + 1);
+  function reset() {
+    setCart({});
+    setDiscount(0);
+    setPaid(0);
+    setMethod("tunai");
+    setError(null);
+    setQuery("");
+    searchRef.current?.focus();
+  }
+
+  // Enter pada kolom pencarian: tambahkan produk dengan SKU/barcode persis sama (scanner barcode)
+  function onSearchEnter() {
+    const q = query.trim().toLowerCase();
+    const exact = products.find((p) => p.sku && p.sku.toLowerCase() === q);
+    const target = exact ?? (filtered.length === 1 ? filtered[0] : undefined);
+    if (target) {
+      add(target);
+      setQuery("");
+    }
+  }
+
+  function pay() {
+    setError(null);
+    startTransition(async () => {
+      const res = await checkout({
+        items: lines.map((l) => ({ productId: l.p.id, qty: l.qty })),
+        discount: disc,
+        paid: paidAmount,
+        paymentMethod: method,
+      });
+      if (res.ok) {
+        setDone({ id: res.saleId, invoiceNo: res.invoiceNo, change: Math.max(change, 0) });
+      } else {
+        setError(res.error);
+      }
+    });
+  }
+
+  const canPay = lines.length > 0 && paidAmount >= total && !pending;
+  const quick = [...new Set([total, 10000, 20000, 50000, 100000].filter((n) => n >= total && n > 0))].slice(0, 4);
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-[1fr_380px]">
+      <section className="space-y-3">
+        <input
+          ref={searchRef}
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && onSearchEnter()}
+          placeholder="Cari produk atau scan barcode…"
+          className={inputCls}
+          autoFocus
+        />
+        <div className="flex flex-wrap gap-2">
+          {categories.map((c) => (
+            <button
+              key={c}
+              onClick={() => setCategory(c)}
+              className={`rounded-full border px-3 py-1 text-sm ${
+                c === category ? "border-emerald-600 bg-emerald-600 text-white" : "bg-white hover:bg-slate-100"
+              }`}
+            >
+              {c}
+            </button>
+          ))}
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+          {filtered.map((p) => {
+            const out = p.trackStock && p.stock <= 0;
+            return (
+              <button
+                key={p.id}
+                disabled={out}
+                onClick={() => add(p)}
+                className="rounded-xl border bg-white p-3 text-left shadow-sm transition hover:border-emerald-500 disabled:opacity-40"
+              >
+                <div className="line-clamp-2 min-h-10 text-sm font-medium">{p.name}</div>
+                <div className="mt-1 font-semibold text-emerald-700">{formatRupiah(p.price)}</div>
+                <div className="text-xs text-slate-500">
+                  {p.trackStock ? (out ? "Stok habis" : `Stok ${p.stock}`) : "Tanpa stok"}
+                </div>
+              </button>
+            );
+          })}
+          {filtered.length === 0 && (
+            <p className="col-span-full py-10 text-center text-sm text-slate-500">
+              Produk tidak ditemukan.
+            </p>
+          )}
+        </div>
+      </section>
+
+      <aside className="h-fit space-y-3 rounded-2xl border bg-white p-4 shadow-sm lg:sticky lg:top-4">
+        <h2 className="font-semibold">Keranjang</h2>
+        <ul className="max-h-72 divide-y overflow-auto">
+          {lines.map(({ p, qty }) => (
+            <li key={p.id} className="flex items-center gap-2 py-2 text-sm">
+              <div className="min-w-0 flex-1">
+                <div className="truncate font-medium">{p.name}</div>
+                <div className="text-slate-500">{formatRupiah(p.price)}</div>
+              </div>
+              <div className="flex items-center gap-1">
+                <button onClick={() => setQty(p, qty - 1)} className="size-7 rounded border hover:bg-slate-100">−</button>
+                <input
+                  type="number"
+                  min={0}
+                  value={qty}
+                  onChange={(e) => setQty(p, Number(e.target.value))}
+                  className="w-12 rounded border py-1 text-center"
+                />
+                <button onClick={() => setQty(p, qty + 1)} className="size-7 rounded border hover:bg-slate-100">+</button>
+              </div>
+              <div className="w-20 text-right font-medium">{formatRupiah(p.price * qty)}</div>
+            </li>
+          ))}
+          {lines.length === 0 && <li className="py-6 text-center text-sm text-slate-400">Belum ada item</li>}
+        </ul>
+
+        <div className="space-y-2 border-t pt-3 text-sm">
+          <Row label="Subtotal" value={formatRupiah(subtotal)} />
+          <label className="flex items-center justify-between gap-2">
+            Diskon (Rp)
+            <input
+              type="number"
+              min={0}
+              value={discount || ""}
+              onChange={(e) => setDiscount(Number(e.target.value))}
+              className={`${inputCls} w-32 text-right`}
+            />
+          </label>
+          <div className="flex items-center justify-between text-lg font-bold">
+            <span>Total</span>
+            <span>{formatRupiah(total)}</span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-3 gap-2">
+          {(["tunai", "qris", "transfer"] as Method[]).map((m) => (
+            <button
+              key={m}
+              onClick={() => setMethod(m)}
+              className={`rounded-lg border py-2 text-sm capitalize ${
+                m === method ? "border-emerald-600 bg-emerald-50 font-semibold text-emerald-700" : "hover:bg-slate-100"
+              }`}
+            >
+              {m}
+            </button>
+          ))}
+        </div>
+
+        {method === "tunai" && (
+          <div className="space-y-2">
+            <input
+              type="number"
+              min={0}
+              value={paid || ""}
+              onChange={(e) => setPaid(Number(e.target.value))}
+              placeholder="Uang diterima"
+              className={`${inputCls} text-right`}
+            />
+            <div className="flex flex-wrap gap-2">
+              {quick.map((n) => (
+                <button key={n} onClick={() => setPaid(n)} className="rounded border px-2 py-1 text-xs hover:bg-slate-100">
+                  {n === total ? "Uang pas" : formatRupiah(n)}
+                </button>
+              ))}
+            </div>
+            <Row label="Kembalian" value={formatRupiah(Math.max(change, 0))} bold />
+          </div>
+        )}
+
+        {error && <p className="text-sm text-red-600">{error}</p>}
+        <div className="flex gap-2">
+          <Button variant="ghost" onClick={reset} disabled={pending || lines.length === 0}>
+            Batal
+          </Button>
+          <Button onClick={pay} disabled={!canPay} className="flex-1">
+            {pending ? "Memproses…" : "Bayar"}
+          </Button>
+        </div>
+      </aside>
+
+      {done && (
+        <div className="fixed inset-0 z-10 flex items-center justify-center bg-black/40 p-4">
+          <div className="w-full max-w-sm space-y-3 rounded-2xl bg-white p-6 text-center shadow-xl">
+            <div className="text-4xl">✅</div>
+            <h3 className="text-lg font-bold">Transaksi berhasil</h3>
+            <p className="text-sm text-slate-500">{done.invoiceNo}</p>
+            {method === "tunai" && (
+              <p className="text-xl font-bold text-emerald-700">Kembalian {formatRupiah(done.change)}</p>
+            )}
+            <div className="flex gap-2">
+              <Link
+                href={`/riwayat/${done.id}`}
+                target="_blank"
+                className="flex-1 rounded-lg border px-4 py-2 text-sm font-medium hover:bg-slate-100"
+              >
+                Cetak struk
+              </Link>
+              <Button
+                className="flex-1"
+                onClick={() => {
+                  setDone(null);
+                  reset();
+                }}
+              >
+                Transaksi baru
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Row({ label, value, bold }: { label: string; value: string; bold?: boolean }) {
+  return (
+    <div className={`flex justify-between ${bold ? "font-semibold" : ""}`}>
+      <span>{label}</span>
+      <span>{value}</span>
+    </div>
+  );
+}
