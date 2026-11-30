@@ -14,6 +14,7 @@ export const users = pgTable("users", {
   name: text("name").notNull(),
   passwordHash: text("password_hash").notNull(),
   role: text("role", { enum: ["admin", "kasir"] }).notNull().default("kasir"),
+  active: boolean("active").notNull().default(true),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -49,6 +50,10 @@ export const sales = pgTable(
     paymentMethod: text("payment_method", { enum: ["tunai", "qris", "transfer"] })
       .notNull()
       .default("tunai"),
+    status: text("status", { enum: ["selesai", "batal"] }).notNull().default("selesai"),
+    voidedAt: timestamp("voided_at", { withTimezone: true }),
+    voidedBy: integer("voided_by").references(() => users.id),
+    voidReason: text("void_reason"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("sales_created_idx").on(t.createdAt)],

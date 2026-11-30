@@ -14,6 +14,7 @@ export default async function RiwayatPage() {
       invoiceNo: schema.sales.invoiceNo,
       total: schema.sales.total,
       paymentMethod: schema.sales.paymentMethod,
+      status: schema.sales.status,
       createdAt: schema.sales.createdAt,
       cashier: schema.users.name,
     })
@@ -35,6 +36,7 @@ export default async function RiwayatPage() {
               <th className="p-3">Waktu</th>
               <th className="p-3">Kasir</th>
               <th className="p-3">Metode</th>
+              <th className="p-3">Status</th>
               <th className="p-3 text-right">Total</th>
               <th className="p-3" />
             </tr>
@@ -46,7 +48,16 @@ export default async function RiwayatPage() {
                 <td className="p-3">{formatDateTime(r.createdAt)}</td>
                 <td className="p-3">{r.cashier ?? "—"}</td>
                 <td className="p-3 capitalize">{r.paymentMethod}</td>
-                <td className="p-3 text-right">{formatRupiah(r.total)}</td>
+                <td className="p-3">
+                  {r.status === "batal" ? (
+                    <span className="rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-600">Dibatalkan</span>
+                  ) : (
+                    <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">Selesai</span>
+                  )}
+                </td>
+                <td className={`p-3 text-right ${r.status === "batal" ? "text-slate-400 line-through" : ""}`}>
+                  {formatRupiah(r.total)}
+                </td>
                 <td className="p-3 text-right">
                   <Link href={`/riwayat/${r.id}`} className="text-emerald-700 hover:underline">
                     Lihat struk
@@ -56,7 +67,7 @@ export default async function RiwayatPage() {
             ))}
             {rows.length === 0 && (
               <tr>
-                <td colSpan={6} className="p-8 text-center text-slate-500">
+                <td colSpan={7} className="p-8 text-center text-slate-500">
                   Belum ada transaksi.
                 </td>
               </tr>

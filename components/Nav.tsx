@@ -10,6 +10,7 @@ export function Nav({ session }: { session: SessionPayload }) {
       ? [
           { href: "/produk", label: "Produk" },
           { href: "/laporan", label: "Laporan" },
+          { href: "/pengguna", label: "Pengguna" },
         ]
       : []),
   ];
@@ -25,9 +26,9 @@ export function Nav({ session }: { session: SessionPayload }) {
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-3 text-sm">
-          <span className="text-slate-500">
+          <Link href="/akun" className="text-slate-500 hover:underline" title="Ganti password">
             {session.name} · {session.role}
-          </span>
+          </Link>
           <form action={logout}>
             <button className="rounded-md border px-3 py-1.5 hover:bg-slate-100">Keluar</button>
           </form>

@@ -3,7 +3,7 @@
 import { and, eq, gte, inArray, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { requireSession } from "@/lib/auth";
+import { requireAdmin, requireSession } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
 
 const checkoutSchema = z.object({
@@ -109,4 +109,49 @@ export async function checkout(input: CheckoutInput): Promise<CheckoutResult> {
     console.error("checkout gagal", e);
     return { ok: false, error: "Terjadi kesalahan saat memproses transaksi" };
   }
+}
+
+// Pembatalan transaksi (khusus admin): transaksi ditandai "batal" (tidak dihapus,
+// agar jejak audit tetap ada) dan stok produk dikembalikan. Semuanya atomik.
+export async function voidSale(
+  saleId: number,
+  reason: string,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const admin = await requireAdmin();
+  const cleanReason = reason.trim();
+  if (!Number.isInteger(saleId)) return { ok: false, error: "Transaksi tidak valid" };
+  if (cleanReason.length < 3) return { ok: false, error: "Alasan pembatalan wajib diisi" };
+  if (cleanReason.length > 200) return { ok: false, error: "Alasan maksimal 200 karakter" };
+
+  try {
+    await db.transaction(async (tx) => {
+      // Update bersyarat: hanya satu pembatalan yang bisa menang, mencegah stok dikembalikan dua kali
+      const updated = await tx
+        .update(schema.sales)
+        .set({ status: "batal", voidedAt: new Date(), voidedBy: admin.userId, voidReason: cleanReason })
+        .where(and(eq(schema.sales.id, saleId), eq(schema.sales.status, "selesai")))
+        .returning({ id: schema.sales.id });
+      if (updated.length === 0) throw new CheckoutError("Transaksi tidak ditemukan atau sudah dibatalkan");
+
+      const items = await tx.select().from(schema.saleItems).where(eq(schema.saleItems.saleId, saleId));
+      for (const it of items) {
+        if (it.productId == null) continue;
+        await tx
+          .update(schema.products)
+          .set({ stock: sql`${schema.products.stock} + ${it.qty}` })
+          .where(and(eq(schema.products.id, it.productId), eq(schema.products.trackStock, true)));
+      }
+    });
+  } catch (e) {
+    if (e instanceof CheckoutError) return { ok: false, error: e.message };
+    console.error("voidSale gagal", e);
+    return { ok: false, error: "Terjadi kesalahan saat membatalkan transaksi" };
+  }
+
+  revalidatePath("/");
+  revalidatePath("/riwayat");
+  revalidatePath(`/riwayat/${saleId}`);
+  revalidatePath("/laporan");
+  revalidatePath("/produk");
+  return { ok: true };
 }

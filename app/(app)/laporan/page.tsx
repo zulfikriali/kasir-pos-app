@@ -23,14 +23,14 @@ export default async function LaporanPage() {
     LEFT JOIN (
       SELECT sale_id, sum((price - cost) * qty) AS profit FROM sale_items GROUP BY sale_id
     ) p ON p.sale_id = s.id
-    WHERE ${DAY} > ${TODAY} - 7
+    WHERE s.status = 'selesai' AND ${DAY} > ${TODAY} - 7
     GROUP BY 1 ORDER BY 1 DESC
   `)) as unknown as Row[];
 
   const top = (await db.execute(sql`
     SELECT i.name, sum(i.qty)::int AS qty, sum(i.subtotal)::int AS revenue
     FROM sale_items i JOIN sales s ON s.id = i.sale_id
-    WHERE ${DAY} > ${TODAY} - 30
+    WHERE s.status = 'selesai' AND ${DAY} > ${TODAY} - 30
     GROUP BY i.name ORDER BY qty DESC LIMIT 10
   `)) as unknown as Row[];
 

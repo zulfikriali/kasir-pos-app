@@ -8,7 +8,9 @@ Aplikasi point of sale untuk toko — **Next.js 16 (App Router) + PostgreSQL + D
 - **Produk** (admin): tambah/edit/nonaktifkan, harga jual & modal, kategori, SKU, lacak stok on/off
 - **Riwayat & struk**: kasir hanya melihat transaksinya sendiri, admin melihat semua
 - **Laporan** (admin): omzet & laba kotor harian, 7 hari terakhir, produk terlaris, stok menipis
-- **Login** dengan role `admin` / `kasir`; harga selalu diambil dari database (tidak bisa dimanipulasi dari browser)
+- **Pembatalan transaksi** (admin): transaksi ditandai batal beserta alasan, stok dikembalikan, tidak dihitung di laporan; catatan tidak dihapus
+- **Kelola akun** (admin): tambah kasir/admin, ubah nama & role, reset password, nonaktifkan akun; semua pengguna dapat mengganti password sendiri (menu nama di pojok kanan atas)
+- **Login** dengan role `admin` / `kasir`; status akun & role dicek ke database di setiap permintaan, jadi akun yang dinonaktifkan langsung terputus; harga selalu diambil dari database (tidak bisa dimanipulasi dari browser)
 
 ## Menjalankan lokal
 ```bash
