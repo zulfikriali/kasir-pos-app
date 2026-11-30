@@ -6,7 +6,7 @@ import * as schema from "../lib/db/schema";
 
 // Membuat akun admin awal (jika belum ada) dan contoh produk (opsional: SEED_DEMO=1)
 async function main() {
-  const url = process.env.DATABASE_URL;
+  const url = process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL belum diset");
   const username = (process.env.ADMIN_USERNAME ?? "admin").toLowerCase();
   const password = process.env.ADMIN_PASSWORD;
