@@ -15,6 +15,13 @@
       "when": 1796023821986,
       "tag": "0001_certain_gertrude_yorkes",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796038356801,
+      "tag": "0002_silent_chimera",
+      "breakpoints": true
     }
   ]
 }

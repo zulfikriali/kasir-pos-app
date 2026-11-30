@@ -1,6 +1,6 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
@@ -9,7 +9,7 @@ import { db, schema } from "@/lib/db";
 const productSchema = z.object({
   name: z.string().trim().min(1, "Nama wajib diisi").max(120),
   sku: z.string().trim().max(60).optional().transform((v) => v || null),
-  category: z.string().trim().min(1).max(60).default("Umum"),
+  category: z.string().trim().min(1, "Pilih kategori").max(60),
   price: z.coerce.number().int().min(0, "Harga jual tidak valid"),
   cost: z.coerce.number().int().min(0, "Harga modal tidak valid").default(0),
   stock: z.coerce.number().int().min(0, "Stok tidak valid").default(0),
@@ -22,7 +22,7 @@ function parse(formData: FormData) {
   return productSchema.safeParse({
     name: formData.get("name"),
     sku: formData.get("sku") ?? "",
-    category: formData.get("category") || "Umum",
+    category: formData.get("category") ?? "",
     price: formData.get("price"),
     cost: formData.get("cost") || 0,
     stock: formData.get("stock") || 0,
@@ -43,6 +43,15 @@ export async function saveProduct(
   await requireAdmin();
   const parsed = parse(formData);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
+
+  // Kategori harus salah satu dari daftar (dipakai nama persis seperti tersimpan)
+  const [cat] = await db
+    .select({ name: schema.categories.name })
+    .from(schema.categories)
+    .where(sql`lower(${schema.categories.name}) = lower(${parsed.data.category})`)
+    .limit(1);
+  if (!cat) return { error: "Kategori tidak valid. Pilih dari daftar atau tambahkan dulu." };
+  parsed.data.category = cat.name;
 
   const id = Number(formData.get("id") || 0);
   try {

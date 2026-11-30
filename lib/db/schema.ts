@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import {
   boolean,
   index,
@@ -6,6 +7,7 @@ import {
   serial,
   text,
   timestamp,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 
 export const users = pgTable("users", {
@@ -17,6 +19,17 @@ export const users = pgTable("users", {
   active: boolean("active").notNull().default(true),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+// Daftar jenis kategori produk (dipilih lewat dropdown). Nama unik tanpa membedakan huruf besar/kecil.
+export const categories = pgTable(
+  "categories",
+  {
+    id: serial("id").primaryKey(),
+    name: text("name").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("categories_name_lower_idx").on(sql`lower(${t.name})`)],
+);
 
 // Semua nilai uang disimpan sebagai integer Rupiah (tanpa desimal).
 export const products = pgTable(
@@ -76,6 +89,7 @@ export const saleItems = pgTable(
   (t) => [index("sale_items_sale_idx").on(t.saleId)],
 );
 
+export type Category = typeof categories.$inferSelect;
 export type Product = typeof products.$inferSelect;
 export type Sale = typeof sales.$inferSelect;
 export type SaleItem = typeof saleItems.$inferSelect;

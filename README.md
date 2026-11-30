@@ -5,7 +5,8 @@ Aplikasi point of sale untuk toko — **Next.js 16 (App Router) + PostgreSQL + D
 ## Fitur
 - **Kasir**: cari produk / scan barcode (Enter), keranjang, diskon, bayar tunai/QRIS/transfer, kembalian otomatis, cetak struk
 - **Stok**: berkurang otomatis & atomik saat transaksi; penjualan ditolak bila stok tidak cukup
-- **Produk** (admin): tambah/edit/nonaktifkan, harga jual & modal, kategori, SKU, lacak stok on/off
+- **Produk** (admin): tambah/edit/nonaktifkan, harga jual & modal, SKU, lacak stok on/off
+- **Kategori** (admin): dipilih lewat dropdown di form produk; jenis kategori bisa ditambah, diubah namanya (produk ikut diperbarui), dan dihapus (hanya bila belum dipakai produk) lewat tombol "Kategori"; nama unik tanpa membedakan huruf besar/kecil
 - **Riwayat & struk**: kasir hanya melihat transaksinya sendiri, admin melihat semua
 - **Laporan** (admin): omzet & laba kotor harian, 7 hari terakhir, produk terlaris, stok menipis
 - **Pembatalan transaksi** (admin): transaksi ditandai batal beserta alasan, stok dikembalikan, tidak dihitung di laporan; catatan tidak dihapus
