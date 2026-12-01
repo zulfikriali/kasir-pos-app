@@ -4,6 +4,7 @@ Aplikasi point of sale untuk toko — **Next.js 16 (App Router) + PostgreSQL + D
 
 ## Fitur
 - **Kasir**: cari produk / scan barcode (Enter), keranjang, diskon, bayar tunai/QRIS/transfer, kembalian otomatis, cetak struk
+- **Harga tengkulak**: tiap produk bisa punya harga tengkulak (kosong = sama dengan harga jual). Kasir memilih "Tengkulak" di keranjang, harga langsung berganti. Biaya antar tengkulak dihitung per item (tarif x jumlah item); pembeli umum tetap biaya per pesanan. Pembayaran harus lunas (tanpa utang)
 - **Pengiriman**: kotak centang "Kirim / diantar" di layar kasir memunculkan kolom biaya antar; total otomatis bertambah. Biaya antar tampil di struk dan riwayat, serta ikut omzet dan laba (diantar pegawai sendiri)
 - **Stok**: berkurang otomatis & atomik saat transaksi; penjualan ditolak bila stok tidak cukup
 - **Produk** (admin): tambah/edit/nonaktifkan, harga jual & modal, SKU, lacak stok on/off

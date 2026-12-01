@@ -15,6 +15,7 @@ export default async function RiwayatPage() {
       total: schema.sales.total,
       paymentMethod: schema.sales.paymentMethod,
       status: schema.sales.status,
+      buyerType: schema.sales.buyerType,
       delivery: schema.sales.delivery,
       deliveryFee: schema.sales.deliveryFee,
       createdAt: schema.sales.createdAt,
@@ -48,6 +49,11 @@ export default async function RiwayatPage() {
               <tr key={r.id}>
                 <td className="p-3 font-medium">
                   {r.invoiceNo}
+                  {r.buyerType === "tengkulak" && (
+                    <span className="ml-2 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-950 dark:text-amber-300">
+                      Tengkulak
+                    </span>
+                  )}
                   {r.delivery && (
                     <span
                       className="ml-2 rounded-full bg-sky-50 dark:bg-sky-950 px-2 py-0.5 text-xs font-medium text-sky-700 dark:text-sky-300"

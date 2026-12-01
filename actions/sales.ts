@@ -11,8 +11,10 @@ const checkoutSchema = z.object({
     .array(z.object({ productId: z.number().int().positive(), qty: z.number().int().min(1).max(9999) }))
     .min(1, "Keranjang kosong"),
   discount: z.number().int().min(0).default(0),
+  buyerType: z.enum(["umum", "tengkulak"]).default("umum"),
   delivery: z.boolean().default(false),
-  deliveryFee: z.number().int().min(0).max(100_000_000).default(0),
+  // Angka yang diketik kasir: biaya tetap per pesanan (umum) atau tarif per item (tengkulak)
+  deliveryFee: z.number().int().min(0).max(10_000_000).default(0),
   paid: z.number().int().min(0),
   paymentMethod: z.enum(["tunai", "qris", "transfer"]),
 });
@@ -26,9 +28,10 @@ export async function checkout(input: CheckoutInput): Promise<CheckoutResult> {
   const session = await requireSession();
   const parsed = checkoutSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
-  const { discount, paymentMethod, delivery } = parsed.data;
+  const { discount, paymentMethod, delivery, buyerType } = parsed.data;
   // Biaya antar hanya berlaku bila opsi kirim dicentang
-  const deliveryFee = delivery ? parsed.data.deliveryFee : 0;
+  const enteredFee = delivery ? parsed.data.deliveryFee : 0;
+  const perItem = delivery && buyerType === "tengkulak"; // tengkulak: biaya antar per item
 
   // Gabungkan baris duplikat
   const qtyById = new Map<number, number>();
@@ -43,12 +46,20 @@ export async function checkout(input: CheckoutInput): Promise<CheckoutResult> {
       if (rows.length !== ids.length) throw new CheckoutError("Ada produk yang tidak ditemukan");
 
       let subtotal = 0;
+      let totalQty = 0;
       const lines = rows.map((p) => {
         if (!p.active) throw new CheckoutError(`Produk "${p.name}" sudah tidak aktif`);
         const qty = qtyById.get(p.id)!;
-        subtotal += p.price * qty; // harga selalu dari database, bukan dari client
-        return { p, qty };
+        // Harga selalu dari database, bukan dari client. Tengkulak: harga tengkulak bila ada.
+        const price = buyerType === "tengkulak" && p.tengkulakPrice != null ? p.tengkulakPrice : p.price;
+        subtotal += price * qty;
+        totalQty += qty;
+        return { p, qty, price };
       });
+
+      // Biaya antar: tengkulak = tarif x jumlah item; umum = biaya tetap per pesanan
+      const deliveryFee = perItem ? enteredFee * totalQty : enteredFee;
+      if (deliveryFee > 100_000_000) throw new CheckoutError("Biaya antar terlalu besar");
 
       if (discount > subtotal) throw new CheckoutError("Diskon melebihi total belanja");
       const total = subtotal - discount + deliveryFee; // diskon hanya memotong harga barang
@@ -74,8 +85,10 @@ export async function checkout(input: CheckoutInput): Promise<CheckoutResult> {
           userId: session.userId,
           subtotal,
           discount,
+          buyerType,
           delivery,
           deliveryFee,
+          deliveryUnitFee: perItem ? enteredFee : null,
           total,
           paid,
           change: paid - total,
@@ -91,14 +104,14 @@ export async function checkout(input: CheckoutInput): Promise<CheckoutResult> {
       await tx.update(schema.sales).set({ invoiceNo }).where(eq(schema.sales.id, sale.id));
 
       await tx.insert(schema.saleItems).values(
-        lines.map(({ p, qty }) => ({
+        lines.map(({ p, qty, price }) => ({
           saleId: sale.id,
           productId: p.id,
           name: p.name,
-          price: p.price,
+          price, // harga yang dipakai (umum atau tengkulak), disimpan sebagai snapshot
           cost: p.cost,
           qty,
-          subtotal: p.price * qty,
+          subtotal: price * qty,
         })),
       );
 

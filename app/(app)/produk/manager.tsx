@@ -41,6 +41,7 @@ export function ProductManager({ products, categories }: { products: Product[]; 
               <th className="p-3">Produk</th>
               <th className="p-3">Kategori</th>
               <th className="p-3 text-right">Harga jual</th>
+              <th className="p-3 text-right">Tengkulak</th>
               <th className="p-3 text-right">Modal</th>
               <th className="p-3 text-right">Stok</th>
               <th className="p-3" />
@@ -55,6 +56,7 @@ export function ProductManager({ products, categories }: { products: Product[]; 
                 </td>
                 <td className="p-3">{p.category}</td>
                 <td className="p-3 text-right">{formatRupiah(p.price)}</td>
+                <td className="p-3 text-right">{p.tengkulakPrice != null ? formatRupiah(p.tengkulakPrice) : "—"}</td>
                 <td className="p-3 text-right">{formatRupiah(p.cost)}</td>
                 <td className={`p-3 text-right ${p.trackStock && p.stock <= 5 ? "font-semibold text-red-600 dark:text-red-400" : ""}`}>
                   {p.trackStock ? p.stock : "—"}
@@ -72,7 +74,7 @@ export function ProductManager({ products, categories }: { products: Product[]; 
             ))}
             {list.length === 0 && (
               <tr>
-                <td colSpan={6} className="p-8 text-center text-slate-500 dark:text-slate-400">
+                <td colSpan={7} className="p-8 text-center text-slate-500 dark:text-slate-400">
                   Belum ada produk.
                 </td>
               </tr>
@@ -104,6 +106,7 @@ function ProductForm({
   onClose: () => void;
 }) {
   const [state, action, pending] = useActionState(saveProduct, undefined);
+  const v = state?.values; // isian terakhir bila server menolak, supaya tidak hilang
   const [category, setCategory] = useState(product?.category ?? "");
   const [adding, setAdding] = useState(false);
   // Pastikan kategori produk yang sedang diedit tetap muncul walau tidak ada di daftar
@@ -119,9 +122,9 @@ function ProductForm({
       <form action={action} className="w-full max-w-md space-y-3 rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-xl">
         <h3 className="text-lg font-bold">{product ? "Edit produk" : "Tambah produk"}</h3>
         {product && <input type="hidden" name="id" value={product.id} />}
-        <Field label="Nama produk" name="name" defaultValue={product?.name} required />
+        <Field label="Nama produk" name="name" defaultValue={v?.name ?? product?.name} required />
         <div className="grid grid-cols-2 gap-3">
-          <Field label="SKU / barcode" name="sku" defaultValue={product?.sku ?? ""} />
+          <Field label="SKU / barcode" name="sku" defaultValue={v?.sku ?? product?.sku ?? ""} />
           <div className="col-span-2 space-y-2">
             <label className="block text-sm">
               <span className="mb-1 block font-medium text-slate-700 dark:text-slate-200">Kategori</span>
@@ -161,12 +164,13 @@ function ProductForm({
               </button>
             )}
           </div>
-          <Field label="Harga jual (Rp)" name="price" type="number" min={0} defaultValue={product?.price} required />
-          <Field label="Harga modal (Rp)" name="cost" type="number" min={0} defaultValue={product?.cost ?? 0} />
-          <Field label="Stok" name="stock" type="number" min={0} defaultValue={product?.stock ?? 0} />
+          <Field label="Harga jual (Rp)" name="price" type="number" min={0} defaultValue={v?.price ?? product?.price} required />
+          <Field label="Harga tengkulak (Rp)" name="tengkulakPrice" type="number" min={0} defaultValue={v?.tengkulakPrice ?? product?.tengkulakPrice ?? ""} placeholder="Sama dengan harga jual" />
+          <Field label="Harga modal (Rp)" name="cost" type="number" min={0} defaultValue={v?.cost ?? product?.cost ?? 0} />
+          <Field label="Stok" name="stock" type="number" min={0} defaultValue={v?.stock ?? product?.stock ?? 0} />
         </div>
         <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" name="trackStock" defaultChecked={product?.trackStock ?? true} />
+          <input type="checkbox" name="trackStock" defaultChecked={v ? v.trackStock === "on" : (product?.trackStock ?? true)} />
           Lacak stok (stok berkurang otomatis saat terjual)
         </label>
         {state?.error && <p className="text-sm text-red-600 dark:text-red-400">{state.error}</p>}
