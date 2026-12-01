@@ -12,6 +12,7 @@ export default async function KasirPage() {
       name: schema.products.name,
       category: schema.products.category,
       price: schema.products.price,
+      tengkulakPrice: schema.products.tengkulakPrice,
       stock: schema.products.stock,
       trackStock: schema.products.trackStock,
     })

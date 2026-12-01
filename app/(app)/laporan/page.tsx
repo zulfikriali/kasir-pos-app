@@ -29,6 +29,19 @@ export default async function LaporanPage() {
     GROUP BY 1 ORDER BY 1 DESC
   `)) as unknown as Row[];
 
+  const byBuyer = (await db.execute(sql`
+    SELECT s.buyer_type AS buyer,
+           count(DISTINCT s.id)::int AS trx,
+           coalesce(sum(s.total), 0)::int AS revenue,
+           (coalesce(sum(p.profit), 0) + coalesce(sum(s.delivery_fee), 0))::int AS profit
+    FROM sales s
+    LEFT JOIN (
+      SELECT sale_id, sum((price - cost) * qty) AS profit FROM sale_items GROUP BY sale_id
+    ) p ON p.sale_id = s.id
+    WHERE s.status = 'selesai' AND ${DAY} > ${TODAY} - 7
+    GROUP BY 1 ORDER BY 1
+  `)) as unknown as Row[];
+
   const top = (await db.execute(sql`
     SELECT i.name, sum(i.qty)::int AS qty, sum(i.subtotal)::int AS revenue
     FROM sale_items i JOIN sales s ON s.id = i.sale_id
@@ -64,6 +77,17 @@ export default async function LaporanPage() {
               formatRupiah(Number(d.revenue)),
               formatRupiah(Number(d.delivery_fee)),
               formatRupiah(Number(d.profit)),
+            ])}
+          />
+        </Section>
+        <Section title="Per jenis pembeli (7 hari)">
+          <Table
+            head={["Pembeli", "Transaksi", "Omzet", "Laba"]}
+            rows={byBuyer.map((b) => [
+              b.buyer === "tengkulak" ? "Tengkulak" : "Pembeli umum",
+              String(b.trx),
+              formatRupiah(Number(b.revenue)),
+              formatRupiah(Number(b.profit)),
             ])}
           />
         </Section>

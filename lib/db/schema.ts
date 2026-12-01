@@ -39,7 +39,9 @@ export const products = pgTable(
     sku: text("sku").unique(), // kode / barcode (opsional)
     name: text("name").notNull(),
     category: text("category").notNull().default("Umum"),
-    price: integer("price").notNull(), // harga jual
+    price: integer("price").notNull(), // harga jual (pembeli umum)
+    // Harga khusus tengkulak; null = sama dengan harga jual
+    tengkulakPrice: integer("tengkulak_price"),
     cost: integer("cost").notNull().default(0), // harga modal
     stock: integer("stock").notNull().default(0),
     trackStock: boolean("track_stock").notNull().default(true),
@@ -57,9 +59,13 @@ export const sales = pgTable(
     userId: integer("user_id").references(() => users.id),
     subtotal: integer("subtotal").notNull(),
     discount: integer("discount").notNull().default(0),
+    // Jenis pembeli: tengkulak otomatis memakai products.tengkulak_price (bila ada)
+    buyerType: text("buyer_type", { enum: ["umum", "tengkulak"] }).notNull().default("umum"),
     // Pengiriman: diantar pegawai toko; biaya antar masuk ke toko (ikut omzet dan laba)
     delivery: boolean("delivery").notNull().default(false),
-    deliveryFee: integer("delivery_fee").notNull().default(0),
+    deliveryFee: integer("delivery_fee").notNull().default(0), // total biaya antar
+    // Bila biaya antar dihitung per item (tengkulak): tarif per item; null = biaya tetap per pesanan
+    deliveryUnitFee: integer("delivery_unit_fee"),
     total: integer("total").notNull(), // = subtotal - discount + deliveryFee
     paid: integer("paid").notNull(),
     change: integer("change").notNull().default(0),
