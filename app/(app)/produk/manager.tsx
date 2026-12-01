@@ -5,6 +5,7 @@ import { addCategory, deleteCategory, renameCategory } from "@/actions/categorie
 import { saveProduct, setProductActive } from "@/actions/products";
 import { Button, Field, inputCls } from "@/components/ui";
 import { formatRupiah } from "@/lib/format";
+import { ImportModal } from "./import-modal";
 import type { Product } from "@/lib/db/schema";
 
 type CategoryRow = { id: number; name: string; count: number };
@@ -12,6 +13,7 @@ type CategoryRow = { id: number; name: string; count: number };
 export function ProductManager({ products, categories }: { products: Product[]; categories: CategoryRow[] }) {
   const [editing, setEditing] = useState<Product | "new" | null>(null);
   const [showCategories, setShowCategories] = useState(false);
+  const [showImport, setShowImport] = useState(false);
   const [query, setQuery] = useState("");
   const [, startTransition] = useTransition();
 
@@ -28,7 +30,10 @@ export function ProductManager({ products, categories }: { products: Product[]; 
           placeholder="Cari produk…"
           className={`${inputCls} max-w-sm`}
         />
-        <Button variant="ghost" className="ml-auto" onClick={() => setShowCategories(true)}>
+        <Button variant="ghost" className="ml-auto" onClick={() => setShowImport(true)}>
+          Impor Excel
+        </Button>
+        <Button variant="ghost" onClick={() => setShowCategories(true)}>
           Kategori
         </Button>
         <Button onClick={() => setEditing("new")}>+ Tambah produk</Button>
@@ -91,6 +96,7 @@ export function ProductManager({ products, categories }: { products: Product[]; 
           onClose={() => setEditing(null)}
         />
       )}
+      {showImport && <ImportModal onClose={() => setShowImport(false)} />}
       {showCategories && <CategoryModal categories={categories} onClose={() => setShowCategories(false)} />}
     </div>
   );

@@ -36,3 +36,22 @@ export async function requireAdmin(): Promise<SessionPayload> {
   if (s.role !== "admin") redirect("/");
   return s;
 }
+
+// Untuk route handler (API): kembalikan null alih-alih redirect bila bukan admin aktif.
+export async function getAdminUser(): Promise<SessionPayload | null> {
+  const s = await getSession();
+  if (!s) return null;
+  const [user] = await db
+    .select({
+      id: schema.users.id,
+      username: schema.users.username,
+      name: schema.users.name,
+      role: schema.users.role,
+      active: schema.users.active,
+    })
+    .from(schema.users)
+    .where(eq(schema.users.id, s.userId))
+    .limit(1);
+  if (!user || !user.active || user.role !== "admin") return null;
+  return { userId: user.id, username: user.username, name: user.name, role: user.role };
+}
