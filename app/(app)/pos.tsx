@@ -288,19 +288,6 @@ export function Pos({ products }: { products: P[] }) {
                   className={`${inputCls} text-right`}
                 />
               </div>
-              {discountType === "persen" && (
-                <div className="flex gap-2">
-                  {[2, 5, 10].map((n) => (
-                    <button
-                      key={n}
-                      onClick={() => setDiscountText(String(n))}
-                      className="rounded border px-2 py-1 text-xs hover:bg-slate-100 dark:hover:bg-slate-800"
-                    >
-                      {n}%
-                    </button>
-                  ))}
-                </div>
-              )}
               {disc > 0 && (
                 <Row
                   label={discountType === "persen" ? `Diskon ${String(discountValue).replace(".", ",")}%` : "Diskon"}
