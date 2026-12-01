@@ -33,13 +33,13 @@ export default async function StrukPage({ params }: { params: Promise<{ id: stri
         <PrintButton />
       </div>
       {sale.status === "batal" && (
-        <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+        <div className="rounded-lg border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/50 p-3 text-sm text-red-700 dark:text-red-300">
           <div className="font-bold">TRANSAKSI DIBATALKAN</div>
           <div>{sale.voidedAt ? formatDateTime(sale.voidedAt) : ""}</div>
           <div>Alasan: {sale.voidReason}</div>
         </div>
       )}
-      <div className={`space-y-2 rounded-lg border bg-white p-4 font-mono text-xs ${sale.status === "batal" ? "opacity-60" : ""}`}>
+      <div className={`space-y-2 rounded-lg border bg-white dark:bg-slate-900 p-4 font-mono text-xs ${sale.status === "batal" ? "opacity-60" : ""}`}>
         <div className="text-center">
           <div className="text-base font-bold">{STORE_NAME}</div>
           <div>{formatDateTime(sale.createdAt)}</div>

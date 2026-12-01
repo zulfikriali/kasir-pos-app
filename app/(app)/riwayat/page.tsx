@@ -30,9 +30,9 @@ export default async function RiwayatPage() {
   return (
     <div className="space-y-3">
       <h1 className="text-xl font-bold">Riwayat transaksi</h1>
-      <div className="overflow-x-auto rounded-xl border bg-white">
+      <div className="overflow-x-auto rounded-xl border bg-white dark:bg-slate-900">
         <table className="w-full text-sm">
-          <thead className="bg-slate-50 text-left text-slate-500">
+          <thead className="bg-slate-50 dark:bg-slate-800 text-left text-slate-500 dark:text-slate-400">
             <tr>
               <th className="p-3">Invoice</th>
               <th className="p-3">Waktu</th>
@@ -50,7 +50,7 @@ export default async function RiwayatPage() {
                   {r.invoiceNo}
                   {r.delivery && (
                     <span
-                      className="ml-2 rounded-full bg-sky-50 px-2 py-0.5 text-xs font-medium text-sky-700"
+                      className="ml-2 rounded-full bg-sky-50 dark:bg-sky-950 px-2 py-0.5 text-xs font-medium text-sky-700 dark:text-sky-300"
                       title={`Biaya antar ${formatRupiah(r.deliveryFee)}`}
                     >
                       Diantar
@@ -62,16 +62,16 @@ export default async function RiwayatPage() {
                 <td className="p-3 capitalize">{r.paymentMethod}</td>
                 <td className="p-3">
                   {r.status === "batal" ? (
-                    <span className="rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-600">Dibatalkan</span>
+                    <span className="rounded-full bg-red-50 dark:bg-red-950/50 px-2 py-0.5 text-xs font-medium text-red-600 dark:text-red-400">Dibatalkan</span>
                   ) : (
-                    <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">Selesai</span>
+                    <span className="rounded-full bg-emerald-50 dark:bg-emerald-950 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-400">Selesai</span>
                   )}
                 </td>
                 <td className={`p-3 text-right ${r.status === "batal" ? "text-slate-400 line-through" : ""}`}>
                   {formatRupiah(r.total)}
                 </td>
                 <td className="p-3 text-right">
-                  <Link href={`/riwayat/${r.id}`} className="text-emerald-700 hover:underline">
+                  <Link href={`/riwayat/${r.id}`} className="text-emerald-700 dark:text-emerald-400 hover:underline">
                     Lihat struk
                   </Link>
                 </td>
@@ -79,7 +79,7 @@ export default async function RiwayatPage() {
             ))}
             {rows.length === 0 && (
               <tr>
-                <td colSpan={7} className="p-8 text-center text-slate-500">
+                <td colSpan={7} className="p-8 text-center text-slate-500 dark:text-slate-400">
                   Belum ada transaksi.
                 </td>
               </tr>
