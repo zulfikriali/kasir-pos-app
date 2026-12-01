@@ -62,7 +62,12 @@ export default async function StrukPage({ params }: { params: Promise<{ id: stri
         ))}
         <hr className="border-dashed" />
         <Line label="Subtotal" value={formatRupiah(sale.subtotal)} />
-        {sale.discount > 0 && <Line label="Diskon" value={`-${formatRupiah(sale.discount)}`} />}
+        {sale.discount > 0 && (
+          <Line
+            label={sale.discountPercent != null ? `Diskon (${String(Number(sale.discountPercent)).replace(".", ",")}%)` : "Diskon"}
+            value={`-${formatRupiah(sale.discount)}`}
+          />
+        )}
         {sale.delivery && (
           <Line
             label={

@@ -3,6 +3,7 @@ import {
   boolean,
   index,
   integer,
+  numeric,
   pgTable,
   serial,
   text,
@@ -58,7 +59,8 @@ export const sales = pgTable(
     invoiceNo: text("invoice_no").unique(),
     userId: integer("user_id").references(() => users.id),
     subtotal: integer("subtotal").notNull(),
-    discount: integer("discount").notNull().default(0),
+    discount: integer("discount").notNull().default(0), // potongan dalam rupiah
+    discountPercent: numeric("discount_percent", { precision: 5, scale: 2 }), // persen yang diketik; null = diskon nominal/tanpa diskon
     // Jenis pembeli: tengkulak otomatis memakai products.tengkulak_price (bila ada)
     buyerType: text("buyer_type", { enum: ["umum", "tengkulak"] }).notNull().default("umum"),
     // Pengiriman: diantar pegawai toko; biaya antar masuk ke toko (ikut omzet dan laba)
