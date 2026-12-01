@@ -9,6 +9,7 @@ Aplikasi point of sale untuk toko — **Next.js 16 (App Router) + PostgreSQL + D
 - **Pengiriman**: kotak centang "Kirim / diantar" di layar kasir memunculkan kolom biaya antar; total otomatis bertambah. Biaya antar tampil di struk dan riwayat, serta ikut omzet dan laba (diantar pegawai sendiri)
 - **Stok**: berkurang otomatis & atomik saat transaksi; penjualan ditolak bila stok tidak cukup
 - **Produk** (admin): tambah/edit/nonaktifkan, harga jual & modal, SKU, lacak stok on/off
+- **Impor Excel** (admin): menu Produk > Impor Excel. Unduh template (berisi daftar kategori terbaru), isi, unggah, lihat pratinjau, lalu impor. SKU yang sudah ada (atau, tanpa SKU, nama yang sama) dilewati; kategori baru dibuat setelah disetujui di pratinjau; maks. 2.000 produk dan 4 MB per file (.xlsx)
 - **Kategori** (admin): dipilih lewat dropdown di form produk; jenis kategori bisa ditambah, diubah namanya (produk ikut diperbarui), dan dihapus (hanya bila belum dipakai produk) lewat tombol "Kategori"; nama unik tanpa membedakan huruf besar/kecil
 - **Riwayat & struk**: kasir hanya melihat transaksinya sendiri, admin melihat semua
 - **Laporan** (admin): omzet & laba kotor harian, 7 hari terakhir, produk terlaris, stok menipis
