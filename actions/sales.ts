@@ -4,13 +4,16 @@ import { and, eq, gte, inArray, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin, requireSession } from "@/lib/auth";
+import { computeDiscount } from "@/lib/discount";
 import { db, schema } from "@/lib/db";
 
 const checkoutSchema = z.object({
   items: z
     .array(z.object({ productId: z.number().int().positive(), qty: z.number().int().min(1).max(9999) }))
     .min(1, "Keranjang kosong"),
-  discount: z.number().int().min(0).default(0),
+  // Diskon: nominal (rupiah, bulat) atau persen (0-100, maks. 2 desimal); dihitung ulang di server
+  discountType: z.enum(["nominal", "persen"]).default("nominal"),
+  discountValue: z.number().min(0).max(100_000_000).default(0),
   buyerType: z.enum(["umum", "tengkulak"]).default("umum"),
   delivery: z.boolean().default(false),
   // Angka yang diketik kasir: biaya tetap per pesanan (umum) atau tarif per item (tengkulak)
@@ -28,7 +31,13 @@ export async function checkout(input: CheckoutInput): Promise<CheckoutResult> {
   const session = await requireSession();
   const parsed = checkoutSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
-  const { discount, paymentMethod, delivery, buyerType } = parsed.data;
+  const { discountType, discountValue, paymentMethod, delivery, buyerType } = parsed.data;
+  if (discountType === "nominal" && !Number.isInteger(discountValue)) {
+    return { ok: false, error: "Diskon nominal harus bilangan bulat" };
+  }
+  if (discountType === "persen" && (discountValue > 100 || Math.round(discountValue * 100) / 100 !== discountValue)) {
+    return { ok: false, error: "Diskon persen harus 0-100 (maksimal 2 angka desimal)" };
+  }
   // Biaya antar hanya berlaku bila opsi kirim dicentang
   const enteredFee = delivery ? parsed.data.deliveryFee : 0;
   const perItem = delivery && buyerType === "tengkulak"; // tengkulak: biaya antar per item
@@ -61,7 +70,10 @@ export async function checkout(input: CheckoutInput): Promise<CheckoutResult> {
       const deliveryFee = perItem ? enteredFee * totalQty : enteredFee;
       if (deliveryFee > 100_000_000) throw new CheckoutError("Biaya antar terlalu besar");
 
-      if (discount > subtotal) throw new CheckoutError("Diskon melebihi total belanja");
+      if (discountType === "nominal" && discountValue > subtotal) {
+        throw new CheckoutError("Diskon melebihi total belanja");
+      }
+      const discount = computeDiscount(subtotal, discountType, discountValue);
       const total = subtotal - discount + deliveryFee; // diskon hanya memotong harga barang
       const paid = paymentMethod === "tunai" ? parsed.data.paid : total;
       if (paid < total) throw new CheckoutError("Uang yang dibayarkan kurang");
@@ -85,6 +97,7 @@ export async function checkout(input: CheckoutInput): Promise<CheckoutResult> {
           userId: session.userId,
           subtotal,
           discount,
+          discountPercent: discountType === "persen" && discountValue > 0 ? String(discountValue) : null,
           buyerType,
           delivery,
           deliveryFee,

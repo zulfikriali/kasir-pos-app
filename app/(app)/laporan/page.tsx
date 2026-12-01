@@ -19,8 +19,8 @@ export default async function LaporanPage() {
            count(DISTINCT s.id)::int AS trx,
            coalesce(sum(s.total), 0)::int AS revenue,
            coalesce(sum(s.delivery_fee), 0)::int AS delivery_fee,
-           -- laba kotor = (harga jual - modal) barang + biaya antar (diantar pegawai sendiri, uang masuk toko)
-           (coalesce(sum(p.profit), 0) + coalesce(sum(s.delivery_fee), 0))::int AS profit
+           -- laba kotor = (harga jual - modal) barang - diskon + biaya antar (diantar pegawai sendiri, uang masuk toko)
+           (coalesce(sum(p.profit), 0) + coalesce(sum(s.delivery_fee), 0) - coalesce(sum(s.discount), 0))::int AS profit
     FROM sales s
     LEFT JOIN (
       SELECT sale_id, sum((price - cost) * qty) AS profit FROM sale_items GROUP BY sale_id
@@ -33,7 +33,7 @@ export default async function LaporanPage() {
     SELECT s.buyer_type AS buyer,
            count(DISTINCT s.id)::int AS trx,
            coalesce(sum(s.total), 0)::int AS revenue,
-           (coalesce(sum(p.profit), 0) + coalesce(sum(s.delivery_fee), 0))::int AS profit
+           (coalesce(sum(p.profit), 0) + coalesce(sum(s.delivery_fee), 0) - coalesce(sum(s.discount), 0))::int AS profit
     FROM sales s
     LEFT JOIN (
       SELECT sale_id, sum((price - cost) * qty) AS profit FROM sale_items GROUP BY sale_id

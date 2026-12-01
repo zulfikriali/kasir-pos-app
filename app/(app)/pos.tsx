@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useRef, useState, useTransition } from "react";
 import { checkout } from "@/actions/sales";
 import { Button, inputCls } from "@/components/ui";
+import { computeDiscount, type DiscountType } from "@/lib/discount";
 import { formatRupiah } from "@/lib/format";
 
 type P = {
@@ -19,12 +20,22 @@ type P = {
 type Method = "tunai" | "qris" | "transfer";
 type Buyer = "umum" | "tengkulak";
 
+// Teks isian diskon -> angka. Nominal: hanya digit. Persen: boleh koma/titik desimal, 0-100, maks. 2 desimal.
+function parseDiscount(type: DiscountType, text: string): number {
+  if (type === "nominal") return Number(text.replace(/\D/g, "")) || 0;
+  const n = parseFloat(text.replace(",", ".").replace(/[^\d.]/g, ""));
+  if (!Number.isFinite(n)) return 0;
+  return Math.round(Math.min(Math.max(n, 0), 100) * 100) / 100;
+}
+
 export function Pos({ products }: { products: P[] }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("Semua");
   const [cart, setCart] = useState<Record<number, number>>({});
   const [buyer, setBuyer] = useState<Buyer>("umum");
-  const [discount, setDiscount] = useState(0);
+  const [discountOn, setDiscountOn] = useState(false);
+  const [discountType, setDiscountType] = useState<DiscountType>("nominal");
+  const [discountText, setDiscountText] = useState("");
   const [delivery, setDelivery] = useState(false);
   const [deliveryFeeText, setDeliveryFeeText] = useState("");
   const [method, setMethod] = useState<Method>("tunai");
@@ -51,7 +62,9 @@ export function Pos({ products }: { products: P[] }) {
     .filter((l) => l.p);
   const subtotal = lines.reduce((s, l) => s + priceOf(l.p) * l.qty, 0);
   const totalQty = lines.reduce((s, l) => s + l.qty, 0);
-  const disc = Math.min(Math.max(discount, 0), subtotal);
+  // Diskon hanya memotong harga barang (bukan biaya antar); persen dihitung otomatis
+  const discountValue = discountOn ? parseDiscount(discountType, discountText) : 0;
+  const disc = computeDiscount(subtotal, discountType, discountValue);
   // Biaya antar: ketik bebas, hanya angka yang dipakai ("1.000" -> 1000); hanya berlaku bila dicentang
   const enteredFee = delivery ? Number(deliveryFeeText.replace(/\D/g, "")) || 0 : 0;
   // Tengkulak: biaya antar per item (tarif x jumlah item); pembeli umum: biaya tetap per pesanan
@@ -78,7 +91,9 @@ export function Pos({ products }: { products: P[] }) {
   function reset() {
     setCart({});
     setBuyer("umum");
-    setDiscount(0);
+    setDiscountOn(false);
+    setDiscountType("nominal");
+    setDiscountText("");
     setDelivery(false);
     setDeliveryFeeText("");
     setPaid(0);
@@ -104,7 +119,9 @@ export function Pos({ products }: { products: P[] }) {
     startTransition(async () => {
       const res = await checkout({
         items: lines.map((l) => ({ productId: l.p.id, qty: l.qty })),
-        discount: disc,
+        discountType,
+        // Nominal dikirim sesudah dibatasi total belanja; server tetap menghitung ulang
+        discountValue: discountType === "nominal" ? disc : discountValue,
         buyerType: buyer,
         delivery,
         deliveryFee: enteredFee, // server menghitung ulang total biaya antar
@@ -225,16 +242,73 @@ export function Pos({ products }: { products: P[] }) {
 
         <div className="space-y-2 border-t pt-3 text-sm">
           <Row label="Subtotal" value={formatRupiah(subtotal)} />
-          <label className="flex items-center justify-between gap-2">
-            Diskon (Rp)
+          <label className="flex cursor-pointer items-center gap-2 font-medium">
             <input
-              type="number"
-              min={0}
-              value={discount || ""}
-              onChange={(e) => setDiscount(Number(e.target.value))}
-              className={`${inputCls} w-32 text-right`}
+              type="checkbox"
+              checked={discountOn}
+              onChange={(e) => {
+                setDiscountOn(e.target.checked);
+                if (!e.target.checked) setDiscountText("");
+              }}
+              className="size-4 accent-emerald-600"
             />
+            Diskon
           </label>
+          {discountOn && (
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <div className="grid grid-cols-2 gap-1" role="group" aria-label="Jenis diskon">
+                  {(["nominal", "persen"] as DiscountType[]).map((t) => (
+                    <button
+                      key={t}
+                      onClick={() => {
+                        setDiscountType(t);
+                        setDiscountText(""); // arti angka berbeda (rupiah vs persen)
+                      }}
+                      aria-pressed={discountType === t}
+                      className={`rounded-lg border px-3 py-2 text-sm ${
+                        discountType === t
+                          ? "border-emerald-600 bg-emerald-50 font-semibold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400"
+                          : "hover:bg-slate-100 dark:hover:bg-slate-800"
+                      }`}
+                    >
+                      {t === "nominal" ? "Rp" : "%"}
+                    </button>
+                  ))}
+                </div>
+                <input
+                  type="text"
+                  inputMode={discountType === "persen" ? "decimal" : "numeric"}
+                  value={discountText}
+                  onChange={(e) => setDiscountText(e.target.value)}
+                  placeholder={discountType === "persen" ? "Persen, mis. 5" : "Nominal, mis. 5000"}
+                  maxLength={discountType === "persen" ? 6 : 9}
+                  autoFocus
+                  aria-label="Nilai diskon"
+                  className={`${inputCls} text-right`}
+                />
+              </div>
+              {discountType === "persen" && (
+                <div className="flex gap-2">
+                  {[2, 5, 10].map((n) => (
+                    <button
+                      key={n}
+                      onClick={() => setDiscountText(String(n))}
+                      className="rounded border px-2 py-1 text-xs hover:bg-slate-100 dark:hover:bg-slate-800"
+                    >
+                      {n}%
+                    </button>
+                  ))}
+                </div>
+              )}
+              {disc > 0 && (
+                <Row
+                  label={discountType === "persen" ? `Diskon ${String(discountValue).replace(".", ",")}%` : "Diskon"}
+                  value={`-${formatRupiah(disc)}`}
+                />
+              )}
+            </div>
+          )}
           <label className="flex cursor-pointer items-center gap-2 font-medium">
             <input
               type="checkbox"

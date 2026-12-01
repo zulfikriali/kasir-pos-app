@@ -1,0 +1,1 @@
+ALTER TABLE "sales" ADD COLUMN "discount_percent" numeric(5, 2);
