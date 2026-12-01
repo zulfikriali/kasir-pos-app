@@ -128,7 +128,7 @@ export function Pos({ products }: { products: P[] }) {
               key={c}
               onClick={() => setCategory(c)}
               className={`rounded-full border px-3 py-1 text-sm ${
-                c === category ? "border-emerald-600 bg-emerald-600 text-white" : "bg-white hover:bg-slate-100"
+                c === category ? "border-emerald-600 bg-emerald-600 text-white" : "bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800"
               }`}
             >
               {c}
@@ -143,35 +143,35 @@ export function Pos({ products }: { products: P[] }) {
                 key={p.id}
                 disabled={out}
                 onClick={() => add(p)}
-                className="rounded-xl border bg-white p-3 text-left shadow-sm transition hover:border-emerald-500 disabled:opacity-40"
+                className="rounded-xl border bg-white dark:bg-slate-900 p-3 text-left shadow-sm transition hover:border-emerald-500 disabled:opacity-40"
               >
                 <div className="line-clamp-2 min-h-10 text-sm font-medium">{p.name}</div>
-                <div className="mt-1 font-semibold text-emerald-700">{formatRupiah(p.price)}</div>
-                <div className="text-xs text-slate-500">
+                <div className="mt-1 font-semibold text-emerald-700 dark:text-emerald-400">{formatRupiah(p.price)}</div>
+                <div className="text-xs text-slate-500 dark:text-slate-400">
                   {p.trackStock ? (out ? "Stok habis" : `Stok ${p.stock}`) : "Tanpa stok"}
                 </div>
               </button>
             );
           })}
           {filtered.length === 0 && (
-            <p className="col-span-full py-10 text-center text-sm text-slate-500">
+            <p className="col-span-full py-10 text-center text-sm text-slate-500 dark:text-slate-400">
               Produk tidak ditemukan.
             </p>
           )}
         </div>
       </section>
 
-      <aside className="h-fit space-y-3 rounded-2xl border bg-white p-4 shadow-sm lg:sticky lg:top-4">
+      <aside className="h-fit space-y-3 rounded-2xl border bg-white dark:bg-slate-900 p-4 shadow-sm lg:sticky lg:top-4">
         <h2 className="font-semibold">Keranjang</h2>
         <ul className="max-h-72 divide-y overflow-auto">
           {lines.map(({ p, qty }) => (
             <li key={p.id} className="flex items-center gap-2 py-2 text-sm">
               <div className="min-w-0 flex-1">
                 <div className="truncate font-medium">{p.name}</div>
-                <div className="text-slate-500">{formatRupiah(p.price)}</div>
+                <div className="text-slate-500 dark:text-slate-400">{formatRupiah(p.price)}</div>
               </div>
               <div className="flex items-center gap-1">
-                <button onClick={() => setQty(p, qty - 1)} className="size-7 rounded border hover:bg-slate-100">−</button>
+                <button onClick={() => setQty(p, qty - 1)} className="size-7 rounded border hover:bg-slate-100 dark:hover:bg-slate-800">−</button>
                 <input
                   type="number"
                   min={0}
@@ -179,7 +179,7 @@ export function Pos({ products }: { products: P[] }) {
                   onChange={(e) => setQty(p, Number(e.target.value))}
                   className="w-12 rounded border py-1 text-center"
                 />
-                <button onClick={() => setQty(p, qty + 1)} className="size-7 rounded border hover:bg-slate-100">+</button>
+                <button onClick={() => setQty(p, qty + 1)} className="size-7 rounded border hover:bg-slate-100 dark:hover:bg-slate-800">+</button>
               </div>
               <div className="w-20 text-right font-medium">{formatRupiah(p.price * qty)}</div>
             </li>
@@ -239,7 +239,7 @@ export function Pos({ products }: { products: P[] }) {
               key={m}
               onClick={() => setMethod(m)}
               className={`rounded-lg border py-2 text-sm capitalize ${
-                m === method ? "border-emerald-600 bg-emerald-50 font-semibold text-emerald-700" : "hover:bg-slate-100"
+                m === method ? "border-emerald-600 bg-emerald-50 dark:bg-emerald-950 font-semibold text-emerald-700 dark:text-emerald-400" : "hover:bg-slate-100 dark:hover:bg-slate-800"
               }`}
             >
               {m}
@@ -259,7 +259,7 @@ export function Pos({ products }: { products: P[] }) {
             />
             <div className="flex flex-wrap gap-2">
               {quick.map((n) => (
-                <button key={n} onClick={() => setPaid(n)} className="rounded border px-2 py-1 text-xs hover:bg-slate-100">
+                <button key={n} onClick={() => setPaid(n)} className="rounded border px-2 py-1 text-xs hover:bg-slate-100 dark:hover:bg-slate-800">
                   {n === total ? "Uang pas" : formatRupiah(n)}
                 </button>
               ))}
@@ -268,7 +268,7 @@ export function Pos({ products }: { products: P[] }) {
           </div>
         )}
 
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
         <div className="flex gap-2">
           <Button variant="ghost" onClick={reset} disabled={pending || lines.length === 0}>
             Batal
@@ -281,18 +281,18 @@ export function Pos({ products }: { products: P[] }) {
 
       {done && (
         <div className="fixed inset-0 z-10 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-sm space-y-3 rounded-2xl bg-white p-6 text-center shadow-xl">
+          <div className="w-full max-w-sm space-y-3 rounded-2xl bg-white dark:bg-slate-900 p-6 text-center shadow-xl">
             <div className="text-4xl">✅</div>
             <h3 className="text-lg font-bold">Transaksi berhasil</h3>
-            <p className="text-sm text-slate-500">{done.invoiceNo}</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">{done.invoiceNo}</p>
             {method === "tunai" && (
-              <p className="text-xl font-bold text-emerald-700">Kembalian {formatRupiah(done.change)}</p>
+              <p className="text-xl font-bold text-emerald-700 dark:text-emerald-400">Kembalian {formatRupiah(done.change)}</p>
             )}
             <div className="flex gap-2">
               <Link
                 href={`/riwayat/${done.id}`}
                 target="_blank"
-                className="flex-1 rounded-lg border px-4 py-2 text-sm font-medium hover:bg-slate-100"
+                className="flex-1 rounded-lg border px-4 py-2 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800"
               >
                 Cetak struk
               </Link>

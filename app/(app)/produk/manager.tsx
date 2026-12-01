@@ -34,9 +34,9 @@ export function ProductManager({ products, categories }: { products: Product[]; 
         <Button onClick={() => setEditing("new")}>+ Tambah produk</Button>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border bg-white">
+      <div className="overflow-x-auto rounded-xl border bg-white dark:bg-slate-900">
         <table className="w-full text-sm">
-          <thead className="bg-slate-50 text-left text-slate-500">
+          <thead className="bg-slate-50 dark:bg-slate-800 text-left text-slate-500 dark:text-slate-400">
             <tr>
               <th className="p-3">Produk</th>
               <th className="p-3">Kategori</th>
@@ -51,12 +51,12 @@ export function ProductManager({ products, categories }: { products: Product[]; 
               <tr key={p.id} className={p.active ? "" : "opacity-50"}>
                 <td className="p-3">
                   <div className="font-medium">{p.name}</div>
-                  <div className="text-xs text-slate-500">{p.sku ?? "—"}</div>
+                  <div className="text-xs text-slate-500 dark:text-slate-400">{p.sku ?? "—"}</div>
                 </td>
                 <td className="p-3">{p.category}</td>
                 <td className="p-3 text-right">{formatRupiah(p.price)}</td>
                 <td className="p-3 text-right">{formatRupiah(p.cost)}</td>
-                <td className={`p-3 text-right ${p.trackStock && p.stock <= 5 ? "font-semibold text-red-600" : ""}`}>
+                <td className={`p-3 text-right ${p.trackStock && p.stock <= 5 ? "font-semibold text-red-600 dark:text-red-400" : ""}`}>
                   {p.trackStock ? p.stock : "—"}
                 </td>
                 <td className="space-x-2 p-3 text-right whitespace-nowrap">
@@ -72,7 +72,7 @@ export function ProductManager({ products, categories }: { products: Product[]; 
             ))}
             {list.length === 0 && (
               <tr>
-                <td colSpan={6} className="p-8 text-center text-slate-500">
+                <td colSpan={6} className="p-8 text-center text-slate-500 dark:text-slate-400">
                   Belum ada produk.
                 </td>
               </tr>
@@ -116,7 +116,7 @@ function ProductForm({
 
   return (
     <div className="fixed inset-0 z-10 flex items-center justify-center bg-black/40 p-4">
-      <form action={action} className="w-full max-w-md space-y-3 rounded-2xl bg-white p-6 shadow-xl">
+      <form action={action} className="w-full max-w-md space-y-3 rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-xl">
         <h3 className="text-lg font-bold">{product ? "Edit produk" : "Tambah produk"}</h3>
         {product && <input type="hidden" name="id" value={product.id} />}
         <Field label="Nama produk" name="name" defaultValue={product?.name} required />
@@ -124,7 +124,7 @@ function ProductForm({
           <Field label="SKU / barcode" name="sku" defaultValue={product?.sku ?? ""} />
           <div className="col-span-2 space-y-2">
             <label className="block text-sm">
-              <span className="mb-1 block font-medium text-slate-700">Kategori</span>
+              <span className="mb-1 block font-medium text-slate-700 dark:text-slate-200">Kategori</span>
               <select
                 name="category"
                 value={category}
@@ -155,7 +155,7 @@ function ProductForm({
               <button
                 type="button"
                 onClick={() => setAdding(true)}
-                className="text-sm text-emerald-700 hover:underline"
+                className="text-sm text-emerald-700 dark:text-emerald-400 hover:underline"
               >
                 + Tambah jenis kategori baru
               </button>
@@ -169,7 +169,7 @@ function ProductForm({
           <input type="checkbox" name="trackStock" defaultChecked={product?.trackStock ?? true} />
           Lacak stok (stok berkurang otomatis saat terjual)
         </label>
-        {state?.error && <p className="text-sm text-red-600">{state.error}</p>}
+        {state?.error && <p className="text-sm text-red-600 dark:text-red-400">{state.error}</p>}
         <div className="flex justify-end gap-2 pt-2">
           <Button type="button" variant="ghost" onClick={onClose}>Batal</Button>
           <Button disabled={pending}>{pending ? "Menyimpan…" : "Simpan"}</Button>
@@ -233,7 +233,7 @@ function CategoryAdd({
           </Button>
         )}
       </div>
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
     </div>
   );
 }
@@ -242,11 +242,11 @@ function CategoryModal({ categories, onClose }: { categories: CategoryRow[]; onC
   const [added, setAdded] = useState<string | null>(null);
   return (
     <div className="fixed inset-0 z-10 flex items-center justify-center bg-black/40 p-4">
-      <div className="flex max-h-[85vh] w-full max-w-lg flex-col gap-3 rounded-2xl bg-white p-6 shadow-xl">
+      <div className="flex max-h-[85vh] w-full max-w-lg flex-col gap-3 rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-xl">
         <h3 className="text-lg font-bold">Jenis kategori</h3>
         <CategoryAdd onAdded={setAdded} />
-        {added && <p className="text-sm text-emerald-700">Kategori &ldquo;{added}&rdquo; ditambahkan.</p>}
-        <p className="text-sm text-slate-500">{categories.length} kategori</p>
+        {added && <p className="text-sm text-emerald-700 dark:text-emerald-400">Kategori &ldquo;{added}&rdquo; ditambahkan.</p>}
+        <p className="text-sm text-slate-500 dark:text-slate-400">{categories.length} kategori</p>
         <ul className="divide-y overflow-auto rounded-xl border">
           {categories.map((c) => (
             <CategoryItem key={c.id} category={c} />
@@ -328,7 +328,7 @@ function CategoryItem({ category }: { category: CategoryRow }) {
           </>
         ) : mode === "delete" ? (
           <>
-            <span className="flex-1 text-red-600">Hapus &ldquo;{category.name}&rdquo;?</span>
+            <span className="flex-1 text-red-600 dark:text-red-400">Hapus &ldquo;{category.name}&rdquo;?</span>
             <Button variant="danger" onClick={remove} disabled={pending}>
               {pending ? "…" : "Ya, hapus"}
             </Button>
@@ -339,7 +339,7 @@ function CategoryItem({ category }: { category: CategoryRow }) {
         ) : (
           <>
             <span className="flex-1 font-medium">{category.name}</span>
-            <span className="text-xs text-slate-500">{category.count} produk</span>
+            <span className="text-xs text-slate-500 dark:text-slate-400">{category.count} produk</span>
             <Button variant="ghost" onClick={() => setMode("edit")} aria-label={`Ubah ${category.name}`}>
               Ubah
             </Button>
@@ -349,7 +349,7 @@ function CategoryItem({ category }: { category: CategoryRow }) {
           </>
         )}
       </div>
-      {error && <p className="text-red-600">{error}</p>}
+      {error && <p className="text-red-600 dark:text-red-400">{error}</p>}
     </li>
   );
 }

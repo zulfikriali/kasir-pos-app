@@ -28,11 +28,11 @@ export function UserManager({ users, meId }: { users: U[]; meId: number }) {
           + Tambah akun
         </Button>
       </div>
-      {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-600">{error}</p>}
+      {error && <p className="rounded-lg bg-red-50 dark:bg-red-950/50 p-3 text-sm text-red-600 dark:text-red-400">{error}</p>}
 
-      <div className="overflow-x-auto rounded-xl border bg-white">
+      <div className="overflow-x-auto rounded-xl border bg-white dark:bg-slate-900">
         <table className="w-full text-sm">
-          <thead className="bg-slate-50 text-left text-slate-500">
+          <thead className="bg-slate-50 dark:bg-slate-800 text-left text-slate-500 dark:text-slate-400">
             <tr>
               <th className="p-3">Nama</th>
               <th className="p-3">Username</th>
@@ -75,7 +75,7 @@ export function UserManager({ users, meId }: { users: U[]; meId: number }) {
 function Modal({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="fixed inset-0 z-10 flex items-center justify-center bg-black/40 p-4">
-      <div className="w-full max-w-sm space-y-3 rounded-2xl bg-white p-6 shadow-xl">
+      <div className="w-full max-w-sm space-y-3 rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-xl">
         <h3 className="text-lg font-bold">{title}</h3>
         {children}
       </div>
@@ -86,7 +86,7 @@ function Modal({ title, children }: { title: string; children: React.ReactNode }
 function RoleSelect({ defaultValue }: { defaultValue: string }) {
   return (
     <label className="block text-sm">
-      <span className="mb-1 block font-medium text-slate-700">Role</span>
+      <span className="mb-1 block font-medium text-slate-700 dark:text-slate-200">Role</span>
       <select name="role" defaultValue={defaultValue} className={inputCls}>
         <option value="kasir">Kasir</option>
         <option value="admin">Admin</option>
@@ -114,7 +114,7 @@ function NewUser({ onClose }: { onClose: () => void }) {
         <Field label="Username" name="username" autoComplete="off" required />
         <RoleSelect defaultValue="kasir" />
         <Field label="Password (min. 8 karakter)" name="password" type="password" autoComplete="new-password" minLength={8} required />
-        {state?.error && <p className="text-sm text-red-600">{state.error}</p>}
+        {state?.error && <p className="text-sm text-red-600 dark:text-red-400">{state.error}</p>}
         <Actions pending={pending} onClose={onClose} />
       </form>
     </Modal>
@@ -130,7 +130,7 @@ function EditUser({ user, onClose }: { user: U; onClose: () => void }) {
         <input type="hidden" name="id" value={user.id} />
         <Field label="Nama" name="name" defaultValue={user.name} required />
         <RoleSelect defaultValue={user.role} />
-        {state?.error && <p className="text-sm text-red-600">{state.error}</p>}
+        {state?.error && <p className="text-sm text-red-600 dark:text-red-400">{state.error}</p>}
         <Actions pending={pending} onClose={onClose} />
       </form>
     </Modal>
@@ -144,8 +144,8 @@ function ResetPassword({ user, onClose }: { user: U; onClose: () => void }) {
       <form action={action} className="space-y-3">
         <input type="hidden" name="id" value={user.id} />
         <Field label="Password baru (min. 8 karakter)" name="password" type="password" autoComplete="new-password" minLength={8} required />
-        {state?.error && <p className="text-sm text-red-600">{state.error}</p>}
-        {state?.ok && <p className="text-sm text-emerald-700">{state.message}</p>}
+        {state?.error && <p className="text-sm text-red-600 dark:text-red-400">{state.error}</p>}
+        {state?.ok && <p className="text-sm text-emerald-700 dark:text-emerald-400">{state.message}</p>}
         <div className="flex justify-end gap-2 pt-1">
           <Button type="button" variant="ghost" onClick={onClose}>{state?.ok ? "Tutup" : "Batal"}</Button>
           {!state?.ok && <Button disabled={pending}>{pending ? "Menyimpan…" : "Simpan"}</Button>}

@@ -83,8 +83,8 @@ export default async function LaporanPage() {
 
 function Card({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border bg-white p-4">
-      <div className="text-sm text-slate-500">{label}</div>
+    <div className="rounded-xl border bg-white dark:bg-slate-900 p-4">
+      <div className="text-sm text-slate-500 dark:text-slate-400">{label}</div>
       <div className="mt-1 text-2xl font-bold">{value}</div>
     </div>
   );
@@ -94,7 +94,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   return (
     <section className="space-y-2">
       <h2 className="font-semibold">{title}</h2>
-      <div className="overflow-x-auto rounded-xl border bg-white">{children}</div>
+      <div className="overflow-x-auto rounded-xl border bg-white dark:bg-slate-900">{children}</div>
     </section>
   );
 }
@@ -102,7 +102,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 function Table({ head, rows }: { head: string[]; rows: string[][] }) {
   return (
     <table className="w-full text-sm">
-      <thead className="bg-slate-50 text-left text-slate-500">
+      <thead className="bg-slate-50 dark:bg-slate-800 text-left text-slate-500 dark:text-slate-400">
         <tr>
           {head.map((h, i) => (
             <th key={h} className={`p-3 ${i > 0 ? "text-right" : ""}`}>{h}</th>
@@ -119,7 +119,7 @@ function Table({ head, rows }: { head: string[]; rows: string[][] }) {
         ))}
         {rows.length === 0 && (
           <tr>
-            <td colSpan={head.length} className="p-6 text-center text-slate-500">Belum ada data.</td>
+            <td colSpan={head.length} className="p-6 text-center text-slate-500 dark:text-slate-400">Belum ada data.</td>
           </tr>
         )}
       </tbody>
