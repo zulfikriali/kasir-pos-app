@@ -78,9 +78,8 @@ export default async function StrukPage({ params }: { params: Promise<{ id: stri
         <Line label="TOTAL" value={formatRupiah(sale.total)} bold />
         <Line label={`Bayar (${sale.paymentMethod})`} value={formatRupiah(sale.paid)} />
         <Line label="Kembali" value={formatRupiah(sale.change)} />
-        {sale.delivery && <div className="pt-1 text-center font-bold">** DIANTAR **</div>}
         <hr className="border-dashed" />
-        <div className="text-center">Terima kasih atas kunjungan Anda</div>
+        <div className="text-center">Terimakasih telah berbelanja</div>
       </div>
     </div>
   );
