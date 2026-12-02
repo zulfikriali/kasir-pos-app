@@ -6,34 +6,37 @@ import { STORE_NAME } from "@/lib/config";
 
 export function Nav({ session }: { session: SessionPayload }) {
   const links = [
-    { href: "/", label: "Kasir" },
+    ...(session.role === "admin" ? [{ href: "/", label: "Dashboard" }] : []),
+    { href: "/kasir", label: "Kasir" },
     { href: "/riwayat", label: "Riwayat" },
     ...(session.role === "admin"
       ? [
           { href: "/produk", label: "Produk" },
-          { href: "/laporan", label: "Laporan" },
           { href: "/pengguna", label: "Pengguna" },
         ]
       : []),
   ];
   return (
     <header className="no-print border-b bg-white dark:bg-slate-900">
-      <div className="mx-auto flex max-w-7xl items-center gap-6 px-4 py-3">
-        <span className="text-lg font-bold text-emerald-700 dark:text-emerald-400">{STORE_NAME}</span>
-        <nav className="flex gap-1 text-sm">
+      {/* Layar lebar (>= 1024 px): satu baris. Tablet tegak dan HP: menu pindah ke baris kedua dan bisa digeser. */}
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 lg:gap-x-6">
+        <Link href="/" className="text-lg font-bold whitespace-nowrap text-emerald-700 dark:text-emerald-400">
+          {STORE_NAME}
+        </Link>
+        <nav className="order-last -mx-1 flex w-full gap-1 overflow-x-auto text-sm lg:order-none lg:mx-0 lg:w-auto">
           {links.map((l) => (
-            <Link key={l.href} href={l.href} className="rounded-md px-3 py-1.5 hover:bg-slate-100 dark:hover:bg-slate-800">
+            <Link key={l.href} href={l.href} className="rounded-md px-3 py-1.5 whitespace-nowrap hover:bg-slate-100 dark:hover:bg-slate-800">
               {l.label}
             </Link>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-3 text-sm">
-          <Link href="/akun" className="text-slate-500 dark:text-slate-400 hover:underline" title="Ganti password">
+        <div className="ml-auto flex items-center gap-2 text-sm sm:gap-3">
+          <Link href="/akun" className="hidden whitespace-nowrap text-slate-500 hover:underline sm:inline dark:text-slate-400" title="Ganti password">
             {session.name} · {session.role}
           </Link>
           <ThemeToggle />
           <form action={logout}>
-            <button className="rounded-md border px-3 py-1.5 hover:bg-slate-100 dark:hover:bg-slate-800">Keluar</button>
+            <button className="rounded-md border px-3 py-1.5 whitespace-nowrap hover:bg-slate-100 dark:hover:bg-slate-800">Keluar</button>
           </form>
         </div>
       </div>

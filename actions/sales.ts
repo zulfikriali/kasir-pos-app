@@ -131,9 +131,9 @@ export async function checkout(input: CheckoutInput): Promise<CheckoutResult> {
       return { saleId: sale.id, invoiceNo };
     });
 
-    revalidatePath("/");
+    revalidatePath("/kasir");
     revalidatePath("/riwayat");
-    revalidatePath("/laporan");
+    revalidatePath("/");
     revalidatePath("/produk");
     return { ok: true, ...result };
   } catch (e) {
@@ -180,10 +180,10 @@ export async function voidSale(
     return { ok: false, error: "Terjadi kesalahan saat membatalkan transaksi" };
   }
 
-  revalidatePath("/");
+  revalidatePath("/kasir");
   revalidatePath("/riwayat");
   revalidatePath(`/riwayat/${saleId}`);
-  revalidatePath("/laporan");
+  revalidatePath("/");
   revalidatePath("/produk");
   return { ok: true };
 }
