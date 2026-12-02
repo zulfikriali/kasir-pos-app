@@ -13,6 +13,7 @@ Aplikasi point of sale untuk toko — **Next.js 16 (App Router) + PostgreSQL + D
 - **Kategori** (admin): dipilih lewat dropdown di form produk; jenis kategori bisa ditambah, diubah namanya (produk ikut diperbarui), dan dihapus (hanya bila belum dipakai produk) lewat tombol "Kategori"; nama unik tanpa membedakan huruf besar/kecil
 - **Riwayat & struk**: kasir hanya melihat transaksinya sendiri, admin melihat semua
 - **Laporan** (admin): omzet & laba kotor harian, 7 hari terakhir, produk terlaris, stok menipis
+- **Struk siap printer thermal 58 mm**: isi struk disusun per baris 32 kolom (`lib/receipt.ts`) dan dipakai untuk tampilan layar, cetak lewat browser (halaman 58 mm, area cetak 48 mm, hitam-putih, tinggi mengikuti isi), serta pembentuk perintah ESC/POS untuk printer Bluetooth (belum disambungkan). Pengujian: `npm test`
 - **Pembatalan transaksi** (admin): transaksi ditandai batal beserta alasan, stok dikembalikan, tidak dihitung di laporan; catatan tidak dihapus
 - **Kelola akun** (admin): tambah kasir/admin, ubah nama & role, reset password, nonaktifkan akun; semua pengguna dapat mengganti password sendiri (menu nama di pojok kanan atas)
 - **Mode gelap**: pilihan tema Sistem / Terang / Gelap di menu atas (bawaan mengikuti pengaturan perangkat, pilihan tersimpan di browser); cetak struk selalu terang
