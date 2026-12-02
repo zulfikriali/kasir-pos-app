@@ -14,6 +14,7 @@ Aplikasi point of sale untuk toko — **Next.js 16 (App Router) + PostgreSQL + D
 - **Riwayat & struk**: kasir hanya melihat transaksinya sendiri, admin melihat semua
 - **Dashboard** (admin, halaman utama saat aplikasi dibuka; akun kasir langsung ke layar Kasir di `/kasir`): pendapatan dan keuntungan hari ini, 7 hari terakhir, per jenis pembeli, produk terlaris, stok menipis; peringatan bila ada produk tanpa harga modal
 - **Struk siap printer thermal 58 mm**: isi struk disusun per baris 32 kolom (`lib/receipt.ts`) dan dipakai untuk tampilan layar, cetak lewat browser (halaman 58 mm, area cetak 48 mm, hitam-putih, tinggi mengikuti isi), serta pembentuk perintah ESC/POS untuk printer Bluetooth (belum disambungkan). Pengujian: `npm test`
+- **Struk sebagai gambar 58 mm**: di halaman struk, tombol "Bagikan ke printer" membuat gambar hitam-putih selebar 384 titik dan membuka menu Bagikan Android (mis. ke OpenLabel atau RawBT); "Unduh gambar" menyimpannya sebagai cadangan
 - **Pembatalan transaksi** (admin): transaksi ditandai batal beserta alasan, stok dikembalikan, tidak dihitung di laporan; catatan tidak dihapus
 - **Kelola akun** (admin): tambah kasir/admin, ubah nama & role, reset password, nonaktifkan akun; semua pengguna dapat mengganti password sendiri (menu nama di pojok kanan atas)
 - **Mode gelap**: pilihan tema Sistem / Terang / Gelap di menu atas (bawaan mengikuti pengaturan perangkat, pilihan tersimpan di browser); cetak struk selalu terang
