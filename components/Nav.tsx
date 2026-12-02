@@ -6,12 +6,12 @@ import { STORE_NAME } from "@/lib/config";
 
 export function Nav({ session }: { session: SessionPayload }) {
   const links = [
-    { href: "/", label: "Kasir" },
+    ...(session.role === "admin" ? [{ href: "/", label: "Dashboard" }] : []),
+    { href: "/kasir", label: "Kasir" },
     { href: "/riwayat", label: "Riwayat" },
     ...(session.role === "admin"
       ? [
           { href: "/produk", label: "Produk" },
-          { href: "/dashboard", label: "Dashboard" },
           { href: "/pengguna", label: "Pengguna" },
         ]
       : []),
@@ -20,7 +20,9 @@ export function Nav({ session }: { session: SessionPayload }) {
     <header className="no-print border-b bg-white dark:bg-slate-900">
       {/* Layar lebar (>= 1024 px): satu baris. Tablet tegak dan HP: menu pindah ke baris kedua dan bisa digeser. */}
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 lg:gap-x-6">
-        <span className="text-lg font-bold whitespace-nowrap text-emerald-700 dark:text-emerald-400">{STORE_NAME}</span>
+        <Link href="/" className="text-lg font-bold whitespace-nowrap text-emerald-700 dark:text-emerald-400">
+          {STORE_NAME}
+        </Link>
         <nav className="order-last -mx-1 flex w-full gap-1 overflow-x-auto text-sm lg:order-none lg:mx-0 lg:w-auto">
           {links.map((l) => (
             <Link key={l.href} href={l.href} className="rounded-md px-3 py-1.5 whitespace-nowrap hover:bg-slate-100 dark:hover:bg-slate-800">

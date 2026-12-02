@@ -85,7 +85,7 @@ export async function saveProduct(
     return fail(dbError(e));
   }
   revalidatePath("/produk");
-  revalidatePath("/");
+  revalidatePath("/kasir");
   return { ok: true };
 }
 
@@ -95,5 +95,5 @@ export async function setProductActive(id: number, active: boolean) {
   await requireAdmin();
   await db.update(schema.products).set({ active }).where(eq(schema.products.id, id));
   revalidatePath("/produk");
-  revalidatePath("/");
+  revalidatePath("/kasir");
 }

@@ -33,7 +33,7 @@ export async function requireSession(): Promise<SessionPayload> {
 
 export async function requireAdmin(): Promise<SessionPayload> {
   const s = await requireSession();
-  if (s.role !== "admin") redirect("/");
+  if (s.role !== "admin") redirect("/kasir");
   return s;
 }
 

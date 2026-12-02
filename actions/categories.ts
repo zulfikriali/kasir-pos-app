@@ -80,7 +80,7 @@ export async function renameCategory(id: number, rawName: string): Promise<Categ
     });
     if (result.ok) {
       revalidatePath("/produk");
-      revalidatePath("/");
+      revalidatePath("/kasir");
     }
     return result;
   } catch (e) {

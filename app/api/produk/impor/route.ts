@@ -35,7 +35,7 @@ export async function POST(req: Request) {
     }
     const result = await commitImport(preview);
     revalidatePath("/produk");
-    revalidatePath("/");
+    revalidatePath("/kasir");
     return Response.json({ mode, result });
   } catch (e) {
     if (e instanceof ImportError) return Response.json({ error: e.message }, { status: 422 });

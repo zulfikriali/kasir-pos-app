@@ -12,7 +12,7 @@ Aplikasi point of sale untuk toko — **Next.js 16 (App Router) + PostgreSQL + D
 - **Impor Excel** (admin): menu Produk > Impor Excel. Unduh template (berisi daftar kategori terbaru), isi, unggah, lihat pratinjau, lalu impor. SKU yang sudah ada (atau, tanpa SKU, nama yang sama) dilewati; kategori baru dibuat setelah disetujui di pratinjau; maks. 2.000 produk dan 4 MB per file (.xlsx)
 - **Kategori** (admin): dipilih lewat dropdown di form produk; jenis kategori bisa ditambah, diubah namanya (produk ikut diperbarui), dan dihapus (hanya bila belum dipakai produk) lewat tombol "Kategori"; nama unik tanpa membedakan huruf besar/kecil
 - **Riwayat & struk**: kasir hanya melihat transaksinya sendiri, admin melihat semua
-- **Dashboard** (admin): pendapatan dan keuntungan hari ini, 7 hari terakhir, per jenis pembeli, produk terlaris, stok menipis; peringatan bila ada produk tanpa harga modal
+- **Dashboard** (admin, halaman utama saat aplikasi dibuka; akun kasir langsung ke layar Kasir di `/kasir`): pendapatan dan keuntungan hari ini, 7 hari terakhir, per jenis pembeli, produk terlaris, stok menipis; peringatan bila ada produk tanpa harga modal
 - **Struk siap printer thermal 58 mm**: isi struk disusun per baris 32 kolom (`lib/receipt.ts`) dan dipakai untuk tampilan layar, cetak lewat browser (halaman 58 mm, area cetak 48 mm, hitam-putih, tinggi mengikuti isi), serta pembentuk perintah ESC/POS untuk printer Bluetooth (belum disambungkan). Pengujian: `npm test`
 - **Pembatalan transaksi** (admin): transaksi ditandai batal beserta alasan, stok dikembalikan, tidak dihitung di laporan; catatan tidak dihapus
 - **Kelola akun** (admin): tambah kasir/admin, ubah nama & role, reset password, nonaktifkan akun; semua pengguna dapat mengganti password sendiri (menu nama di pojok kanan atas)
@@ -47,7 +47,7 @@ Edit `lib/db/schema.ts` → `npm run db:generate` → `npm run db:migrate` → c
 ## Struktur
 ```
 actions/      server actions (login, produk, checkout)
-app/(app)/    halaman terproteksi: kasir, produk, riwayat, dashboard
+app/(app)/    halaman terproteksi: dashboard (utama), kasir, produk, riwayat
 lib/db/       skema & koneksi Drizzle
 proxy.ts      redirect ke /login bila belum masuk
 scripts/      migrate & seed
