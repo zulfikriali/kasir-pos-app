@@ -4,7 +4,7 @@ import { requireSession } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
 import { formatDateTime } from "@/lib/format";
 import { buildReceipt } from "@/lib/receipt";
-import { PrintButton, VoidButton } from "./actions";
+import { PrintButton, ShareImageButtons, VoidButton } from "./actions";
 import {
   RECEIPT_COLS,
   RECEIPT_LINE_MM,
@@ -60,8 +60,9 @@ export default async function StrukPage({ params }: { params: Promise<{ id: stri
 
   return (
     <div className="mx-auto max-w-xs space-y-3 print:max-w-none">
-      <div className="no-print flex justify-end gap-2">
+      <div className="no-print flex flex-wrap justify-end gap-2">
         {session.role === "admin" && sale.status === "selesai" && <VoidButton saleId={sale.id} />}
+        <ShareImageButtons lines={receipt} cols={RECEIPT_COLS} fileName={`struk-${sale.invoiceNo ?? sale.id}.png`} />
         <PrintButton />
       </div>
       {sale.status === "batal" && (
