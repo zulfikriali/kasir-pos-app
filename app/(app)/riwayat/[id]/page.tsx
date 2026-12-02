@@ -2,9 +2,18 @@ import { asc, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
-import { formatDateTime, formatRupiah } from "@/lib/format";
+import { formatDateTime } from "@/lib/format";
+import { buildReceipt } from "@/lib/receipt";
 import { PrintButton, VoidButton } from "./actions";
-import { STORE_ADDRESS, STORE_NAME, STORE_PHONE } from "@/lib/config";
+import {
+  RECEIPT_COLS,
+  RECEIPT_LINE_MM,
+  RECEIPT_PAD_MM,
+  RECEIPT_PAPER_MM,
+  STORE_ADDRESS,
+  STORE_NAME,
+  STORE_PHONE,
+} from "@/lib/config";
 
 export const dynamic = "force-dynamic";
 
@@ -23,73 +32,58 @@ export default async function StrukPage({ params }: { params: Promise<{ id: stri
     .where(eq(schema.saleItems.saleId, id))
     .orderBy(asc(schema.saleItems.id));
 
+  const receipt = buildReceipt(
+    {
+      storeName: STORE_NAME,
+      address: STORE_ADDRESS,
+      phone: STORE_PHONE,
+      createdAt: sale.createdAt,
+      invoiceNo: sale.invoiceNo,
+      buyerType: sale.buyerType,
+      status: sale.status,
+      voidReason: sale.voidReason,
+      items,
+      subtotal: sale.subtotal,
+      discount: sale.discount,
+      discountPercent: sale.discountPercent,
+      delivery: sale.delivery,
+      deliveryFee: sale.deliveryFee,
+      deliveryUnitFee: sale.deliveryUnitFee,
+      total: sale.total,
+      paid: sale.paid,
+      change: sale.change,
+      paymentMethod: sale.paymentMethod,
+    },
+    RECEIPT_COLS,
+  );
+  const pageHeightMm = Math.ceil(receipt.length * RECEIPT_LINE_MM + RECEIPT_PAD_MM);
+
   return (
-    <div className="mx-auto max-w-xs space-y-3">
+    <div className="mx-auto max-w-xs space-y-3 print:max-w-none">
       <div className="no-print flex justify-end gap-2">
         {session.role === "admin" && sale.status === "selesai" && <VoidButton saleId={sale.id} />}
         <PrintButton />
       </div>
       {sale.status === "batal" && (
-        <div className="rounded-lg border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/50 p-3 text-sm text-red-700 dark:text-red-300">
+        <div className="no-print rounded-lg border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/50 p-3 text-sm text-red-700 dark:text-red-300">
           <div className="font-bold">TRANSAKSI DIBATALKAN</div>
           <div>{sale.voidedAt ? formatDateTime(sale.voidedAt) : ""}</div>
           <div>Alasan: {sale.voidReason}</div>
         </div>
       )}
-      <div className={`space-y-2 rounded-lg border bg-white dark:bg-slate-900 p-4 font-mono text-xs ${sale.status === "batal" ? "opacity-60" : ""}`}>
-        <div className="text-center">
-          <div className="text-base font-bold">{STORE_NAME}</div>
-          <div>{STORE_ADDRESS}</div>
-          <div>No. HP: {STORE_PHONE}</div>
-          <div className="mt-1">{formatDateTime(sale.createdAt)}</div>
-          <div>{sale.invoiceNo}</div>
-          {sale.buyerType === "tengkulak" && <div className="font-bold">PEMBELI: TENGKULAK</div>}
-        </div>
-        <hr className="border-dashed" />
-        {items.map((it) => (
-          <div key={it.id}>
-            <div>{it.name}</div>
-            <div className="flex justify-between">
-              <span>
-                {it.qty} x {formatRupiah(it.price)}
-              </span>
-              <span>{formatRupiah(it.subtotal)}</span>
-            </div>
+      {/* Halaman cetak: selebar kertas (58 mm), setinggi isi struk, tanpa margin */}
+      <style>{`@page { size: ${RECEIPT_PAPER_MM}mm ${pageHeightMm}mm; margin: 0; }`}</style>
+      {/* Struk dirender dari baris teks berlebar tetap (lib/receipt.ts): sama persis dengan yang dikirim ke printer */}
+      <div
+        className={`receipt rounded-lg border bg-white p-4 font-mono text-xs leading-snug text-slate-900 dark:bg-slate-900 dark:text-slate-100 ${sale.status === "batal" ? "opacity-60" : ""}`}
+        style={{ width: `calc(${RECEIPT_COLS}ch + 2rem + 2px)`, maxWidth: "100%" }} /* isi 32 kolom + padding kiri-kanan + garis tepi */
+      >
+        {receipt.map((l, i) => (
+          <div key={i} className={`whitespace-pre ${l.bold ? "font-bold" : ""}`}>
+            {l.text || " "}
           </div>
         ))}
-        <hr className="border-dashed" />
-        <Line label="Subtotal" value={formatRupiah(sale.subtotal)} />
-        {sale.discount > 0 && (
-          <Line
-            label={sale.discountPercent != null ? `Diskon (${String(Number(sale.discountPercent)).replace(".", ",")}%)` : "Diskon"}
-            value={`-${formatRupiah(sale.discount)}`}
-          />
-        )}
-        {sale.delivery && (
-          <Line
-            label={
-              sale.deliveryUnitFee != null
-                ? `Biaya antar (${items.reduce((n, it) => n + it.qty, 0)} x ${formatRupiah(sale.deliveryUnitFee)})`
-                : "Biaya antar"
-            }
-            value={formatRupiah(sale.deliveryFee)}
-          />
-        )}
-        <Line label="TOTAL" value={formatRupiah(sale.total)} bold />
-        <Line label={`Bayar (${sale.paymentMethod})`} value={formatRupiah(sale.paid)} />
-        <Line label="Kembali" value={formatRupiah(sale.change)} />
-        <hr className="border-dashed" />
-        <div className="text-center">Terimakasih telah berbelanja</div>
       </div>
-    </div>
-  );
-}
-
-function Line({ label, value, bold }: { label: string; value: string; bold?: boolean }) {
-  return (
-    <div className={`flex justify-between ${bold ? "text-sm font-bold" : ""}`}>
-      <span>{label}</span>
-      <span>{value}</span>
     </div>
   );
 }
