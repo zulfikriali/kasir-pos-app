@@ -4,7 +4,7 @@ import { requireSession } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
 import { formatDateTime, formatRupiah } from "@/lib/format";
 import { PrintButton, VoidButton } from "./actions";
-import { STORE_NAME } from "@/lib/config";
+import { STORE_ADDRESS, STORE_NAME, STORE_PHONE } from "@/lib/config";
 
 export const dynamic = "force-dynamic";
 
@@ -22,9 +22,6 @@ export default async function StrukPage({ params }: { params: Promise<{ id: stri
     .from(schema.saleItems)
     .where(eq(schema.saleItems.saleId, id))
     .orderBy(asc(schema.saleItems.id));
-  const [cashier] = sale.userId
-    ? await db.select({ name: schema.users.name }).from(schema.users).where(eq(schema.users.id, sale.userId))
-    : [];
 
   return (
     <div className="mx-auto max-w-xs space-y-3">
@@ -42,11 +39,11 @@ export default async function StrukPage({ params }: { params: Promise<{ id: stri
       <div className={`space-y-2 rounded-lg border bg-white dark:bg-slate-900 p-4 font-mono text-xs ${sale.status === "batal" ? "opacity-60" : ""}`}>
         <div className="text-center">
           <div className="text-base font-bold">{STORE_NAME}</div>
-          <div>{formatDateTime(sale.createdAt)}</div>
+          <div>{STORE_ADDRESS}</div>
+          <div>No. HP: {STORE_PHONE}</div>
+          <div className="mt-1">{formatDateTime(sale.createdAt)}</div>
           <div>{sale.invoiceNo}</div>
-          <div>Kasir: {cashier?.name ?? "—"}</div>
           {sale.buyerType === "tengkulak" && <div className="font-bold">PEMBELI: TENGKULAK</div>}
-          {sale.delivery && <div className="font-bold">** DIANTAR **</div>}
         </div>
         <hr className="border-dashed" />
         {items.map((it) => (
@@ -81,6 +78,7 @@ export default async function StrukPage({ params }: { params: Promise<{ id: stri
         <Line label="TOTAL" value={formatRupiah(sale.total)} bold />
         <Line label={`Bayar (${sale.paymentMethod})`} value={formatRupiah(sale.paid)} />
         <Line label="Kembali" value={formatRupiah(sale.change)} />
+        {sale.delivery && <div className="pt-1 text-center font-bold">** DIANTAR **</div>}
         <hr className="border-dashed" />
         <div className="text-center">Terima kasih atas kunjungan Anda</div>
       </div>
