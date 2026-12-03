@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { logout } from "@/actions/auth";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -21,7 +22,8 @@ export function Nav({ session }: { session: SessionPayload }) {
     <header className="no-print border-b bg-white dark:bg-slate-900">
       {/* Layar lebar (>= 1024 px): satu baris. Tablet tegak dan HP: menu pindah ke baris kedua dan bisa digeser. */}
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 lg:gap-x-6">
-        <Link href="/" className="text-lg font-bold whitespace-nowrap text-emerald-700 dark:text-emerald-400">
+        <Link href="/" className="flex items-center gap-2 text-lg font-bold whitespace-nowrap text-emerald-700 dark:text-emerald-400">
+          <Image src="/icons8-dollar-bag.png" alt="" width={28} height={28} priority />
           {STORE_NAME}
         </Link>
         <nav className="order-last -mx-1 flex w-full gap-1 overflow-x-auto text-sm lg:order-none lg:mx-0 lg:w-auto">
