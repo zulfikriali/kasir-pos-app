@@ -4,6 +4,8 @@ import { requireSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import Link from "next/link";
 import { formatRupiah } from "@/lib/format";
+import { DailyView, type DayPoint } from "@/components/DailyView";
+import { lastDays } from "@/lib/chart";
 
 export const dynamic = "force-dynamic";
 
@@ -13,17 +15,12 @@ const TODAY = sql`(now() AT TIME ZONE 'Asia/Jakarta')::date`;
 
 type Row = Record<string, string | number>;
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
-/** "2026-12-02" -> "2 Des 2026" */
-const dayLabel = (iso: string) => {
-  const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
-  return `${d} ${MONTHS[m - 1]} ${y}`;
-};
-
-export default async function DashboardPage() {
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ hari?: string }> }) {
   // Halaman utama: Dashboard untuk admin; akun kasir langsung ke layar Kasir (tidak boleh melihat keuntungan)
   const session = await requireSession();
   if (session.role !== "admin") redirect("/kasir");
+  const sp = await searchParams;
+  const hari = Number(sp.hari) === 30 ? 30 : 7;
 
   const daily = (await db.execute(sql`
     SELECT ${DAY} AS day,
@@ -36,7 +33,7 @@ export default async function DashboardPage() {
     LEFT JOIN (
       SELECT sale_id, sum((price - cost) * qty) AS profit FROM sale_items GROUP BY sale_id
     ) p ON p.sale_id = s.id
-    WHERE s.status = 'selesai' AND ${DAY} > ${TODAY} - 7
+    WHERE s.status = 'selesai' AND ${DAY} > ${TODAY} - ${hari}::int
     GROUP BY 1 ORDER BY 1 DESC
   `)) as unknown as Row[];
 
@@ -49,7 +46,7 @@ export default async function DashboardPage() {
     LEFT JOIN (
       SELECT sale_id, sum((price - cost) * qty) AS profit FROM sale_items GROUP BY sale_id
     ) p ON p.sale_id = s.id
-    WHERE s.status = 'selesai' AND ${DAY} > ${TODAY} - 7
+    WHERE s.status = 'selesai' AND ${DAY} > ${TODAY} - ${hari}::int
     GROUP BY 1 ORDER BY 1
   `)) as unknown as Row[];
 
@@ -72,6 +69,12 @@ export default async function DashboardPage() {
 
   const todayKey = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Jakarta" }).format(new Date());
   const today = daily.find((d) => String(d.day).slice(0, 10) === todayKey);
+  // Grafik memakai semua hari (hari tanpa penjualan = 0), urut lama ke baru
+  const byDay = new Map(daily.map((d) => [String(d.day).slice(0, 10), d]));
+  const series: DayPoint[] = lastDays(todayKey, hari).map((day) => {
+    const d = byDay.get(day);
+    return { day, trx: Number(d?.trx ?? 0), revenue: Number(d?.revenue ?? 0), deliveryFee: Number(d?.delivery_fee ?? 0), profit: Number(d?.profit ?? 0) };
+  });
 
   return (
     <div className="space-y-6">
@@ -102,19 +105,8 @@ export default async function DashboardPage() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Section title="7 hari terakhir">
-          <Table
-            head={["Tanggal", "Transaksi", "Pendapatan", "Biaya antar", "Keuntungan"]}
-            rows={daily.map((d) => [
-              dayLabel(String(d.day)),
-              String(d.trx),
-              formatRupiah(Number(d.revenue)),
-              formatRupiah(Number(d.delivery_fee)),
-              formatRupiah(Number(d.profit)),
-            ])}
-          />
-        </Section>
-        <Section title="Per jenis pembeli (7 hari)">
+        <DailyView series={series} hari={hari} />
+        <Section title={`Per jenis pembeli (${hari} hari)`}>
           <Table
             head={["Pembeli", "Transaksi", "Pendapatan", "Keuntungan"]}
             rows={byBuyer.map((b) => [
