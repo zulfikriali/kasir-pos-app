@@ -32,3 +32,8 @@ export function suggestPrice(cost: number, targetPct: number, step = 100): numbe
   const raw = (cost * 100) / (100 - targetPct);
   return Math.ceil(raw / step - 1e-9) * step; // 1e-9: cegah pembulatan ke atas akibat galat desimal
 }
+
+/** Selisih dua persentase dalam "poin" (mis. 12,5% -> 13,3% = +0,8 poin); null bila salah satunya tidak ada. */
+export function pointsDelta(current: number | null, previous: number | null): number | null {
+  return current === null || previous === null ? null : current - previous;
+}

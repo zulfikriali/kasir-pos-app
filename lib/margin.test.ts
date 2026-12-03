@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { marginPct, marginRp, marginStatus, suggestPrice } from "./margin";
+import { marginPct, marginRp, marginStatus, pointsDelta, suggestPrice } from "./margin";
 
 test("margin rupiah dan persen terhadap harga jual", () => {
   assert.equal(marginRp(19000, 15000), 4000);
@@ -42,4 +42,22 @@ test("harga saran benar-benar mencapai target margin", () => {
       assert.ok(p - 100 < (cost * 100) / (100 - target), `tidak lebih tinggi dari yang perlu: ${p}`);
     }
   }
+});
+
+test("margin keseluruhan memakai bobot penjualan, bukan rata-rata margin tiap barang", () => {
+  // Galon: jual 60 x 19.000, modal 15.000 (margin 21%); Beras: jual 5 x 72.000, modal 66.000 (margin 8,3%)
+  const galon = { gross: 60 * 19000, cost: 60 * 15000 };
+  const beras = { gross: 5 * 72000, cost: 5 * 66000 };
+  const total = marginPct(galon.gross + beras.gross, galon.cost + beras.cost)!;
+  const rataRata = (marginPct(19000, 15000)! + marginPct(72000, 66000)!) / 2;
+  assert.equal(Math.round(total * 10) / 10, 18); // (1.500.000 - 1.230.000) / 1.500.000, didominasi galon
+  assert.ok(Math.abs(rataRata - 14.7) < 0.1, `rata-rata ${rataRata}`);
+  assert.ok(total > rataRata);
+});
+
+test("selisih poin antar periode", () => {
+  assert.ok(Math.abs(pointsDelta(13.3, 12.5)! - 0.8) < 1e-9);
+  assert.ok(pointsDelta(10, 12.5)! < 0);
+  assert.equal(pointsDelta(null, 12), null);
+  assert.equal(pointsDelta(12, null), null);
 });

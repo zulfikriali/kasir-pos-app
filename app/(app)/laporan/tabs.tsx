@@ -3,7 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const TABS = [{ href: "/laporan/margin", label: "Margin per barang" }];
+const TABS = [
+  { href: "/laporan/keseluruhan", label: "Margin keseluruhan" },
+  { href: "/laporan/margin", label: "Margin per barang" },
+];
 
 export function LaporanTabs() {
   const pathname = usePathname();
