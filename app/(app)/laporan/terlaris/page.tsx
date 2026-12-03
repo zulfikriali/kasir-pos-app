@@ -105,14 +105,14 @@ export default async function TerlarisPage({
   return (
     <div className="mt-4 space-y-8">
       <p className="max-w-3xl text-sm">
-        Barang <strong>terlaris</strong> menunjukkan apa yang paling sering dibeli. Barang <strong>mati</strong> adalah
+        Barang <strong>Fast Moving</strong> adalah barang yang paling cepat laku. Barang <strong>Slow Moving</strong> adalah
         stok yang lama tidak laku, yaitu uang yang tertahan di rak.
       </p>
 
       {/* ================= TERLARIS ================= */}
       <section className="space-y-3">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 className="text-lg font-semibold">Barang terlaris ({hari} hari terakhir)</h2>
+          <h2 className="text-lg font-semibold">Barang Fast Moving ({hari} hari terakhir)</h2>
           <div className="flex flex-wrap gap-4">
             <Chips label="Periode" items={PERIODS.map((d) => ({ text: `${d} hari`, on: d === hari, to: href({ ...cur, hari: d }) }))} />
             <Chips label="Urutkan" items={SORTS.map((s) => ({ text: s.label, on: s.key === urut, to: href({ ...cur, urut: s.key }) }))} />
@@ -186,23 +186,23 @@ export default async function TerlarisPage({
       {/* ================= BARANG MATI ================= */}
       <section className="space-y-3">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 className="text-lg font-semibold">Barang mati (tidak laku {mati} hari)</h2>
-          <Chips label="Dianggap mati bila tidak laku" items={DEAD.map((d) => ({ text: `${d} hari`, on: d === mati, to: href({ ...cur, mati: d }) }))} />
+          <h2 className="text-lg font-semibold">Barang Slow Moving (tidak laku {mati} hari)</h2>
+          <Chips label="Dianggap slow moving bila tidak laku" items={DEAD.map((d) => ({ text: `${d} hari`, on: d === mati, to: href({ ...cur, mati: d }) }))} />
         </div>
 
         <div className="grid gap-3 sm:grid-cols-3">
-          <Card label="Jumlah barang mati" value={`${dead.length} produk`} hint={`Stok > 0 dan tidak terjual ${mati} hari`} />
+          <Card label="Jumlah barang slow moving" value={`${dead.length} produk`} hint={`Stok > 0 dan tidak terjual ${mati} hari`} />
           <Card label="Modal tertahan" value={formatRupiah(heldCost)} hint="Stok × harga modal" />
           <Card
             label="Modal kosong"
             value={noCostDead.length ? formatRupiah(noCostValue) : "—"}
-            hint={noCostDead.length ? `${noCostDead.length} produk, dinilai dari harga jual` : "Semua barang mati punya modal"}
+            hint={noCostDead.length ? `${noCostDead.length} produk, dinilai dari harga jual` : "Semua barang slow moving punya modal"}
           />
         </div>
 
         {dead.length === 0 ? (
           <div className="rounded-xl border bg-white p-6 text-center text-sm text-slate-500 dark:bg-slate-900 dark:text-slate-400">
-            Tidak ada barang yang mati dalam {mati} hari. Semua stok bergerak.
+            Tidak ada barang slow moving dalam {mati} hari. Semua stok bergerak.
           </div>
         ) : (
           <div className="overflow-x-auto rounded-xl border bg-white dark:bg-slate-900">
@@ -250,7 +250,7 @@ export default async function TerlarisPage({
           </div>
         )}
         <p className="text-xs text-slate-500 dark:text-slate-400">
-          Hanya produk aktif dengan stok dilacak. Produk yang didaftarkan kurang dari {mati} hari lalu tidak dianggap mati karena belum
+          Hanya produk aktif dengan stok dilacak. Produk yang didaftarkan kurang dari {mati} hari lalu tidak dianggap slow moving karena belum
           cukup waktu untuk dinilai. Diurutkan dari yang paling banyak menahan uang. Pertimbangkan diskon, paket, atau berhenti
           membeli lagi.
         </p>
