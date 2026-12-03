@@ -97,3 +97,35 @@ export async function setProductActive(id: number, active: boolean) {
   revalidatePath("/produk");
   revalidatePath("/kasir");
 }
+
+const pricingSchema = z.object({
+  id: z.number().int().positive(),
+  price: z.number().int().min(0).max(100_000_000),
+  tengkulakPrice: z.number().int().min(0).max(100_000_000).nullable(),
+  cost: z.number().int().min(0).max(100_000_000),
+});
+
+// Ubah cepat harga jual, harga tengkulak, dan modal (dari Laporan margin).
+// Hanya berlaku untuk penjualan berikutnya; transaksi lama menyimpan harga dan modalnya sendiri.
+export async function updateProductPricing(
+  input: z.input<typeof pricingSchema>,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  await requireAdmin();
+  const parsed = pricingSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "Angka harga tidak valid (bilangan bulat, tidak negatif)" };
+  const { id, price, tengkulakPrice, cost } = parsed.data;
+  if (tengkulakPrice !== null && tengkulakPrice > price) {
+    return { ok: false, error: "Harga tengkulak tidak boleh lebih tinggi dari harga jual" };
+  }
+  const updated = await db
+    .update(schema.products)
+    .set({ price, tengkulakPrice, cost })
+    .where(eq(schema.products.id, id))
+    .returning({ id: schema.products.id });
+  if (updated.length === 0) return { ok: false, error: "Produk tidak ditemukan" };
+  revalidatePath("/laporan/margin");
+  revalidatePath("/produk");
+  revalidatePath("/kasir");
+  revalidatePath("/");
+  return { ok: true };
+}

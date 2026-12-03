@@ -81,8 +81,8 @@ export default async function DashboardPage() {
         <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200">
           <b>{noCost.n} produk aktif belum punya harga modal</b> (Rp 0), sehingga Keuntungan bisa terlihat lebih besar
           dari sebenarnya.{" "}
-          <Link href="/produk" className="font-medium underline">
-            Isi di menu Produk
+          <Link href="/laporan/margin?f=kosong" className="font-medium underline">
+            Isi di Laporan margin
           </Link>
         </div>
       )}

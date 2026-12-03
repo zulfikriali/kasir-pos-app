@@ -12,6 +12,7 @@ export function Nav({ session }: { session: SessionPayload }) {
     ...(session.role === "admin"
       ? [
           { href: "/produk", label: "Produk" },
+          { href: "/laporan", label: "Laporan" },
           { href: "/pengguna", label: "Pengguna" },
         ]
       : []),

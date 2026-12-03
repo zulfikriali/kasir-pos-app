@@ -11,7 +11,7 @@
     "db:migrate": "tsx --env-file-if-exists=.env.local scripts/migrate.ts",
     "db:seed": "tsx --env-file-if-exists=.env.local scripts/seed.ts",
     "vercel-build": "npm run db:migrate && ([ -z \"$ADMIN_PASSWORD\" ] || npm run db:seed) && next build",
-    "test": "tsx --test lib/receipt.test.ts"
+    "test": "tsx --test lib/*.test.ts"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",
