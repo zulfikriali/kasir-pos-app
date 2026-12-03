@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 const TABS = [
   { href: "/laporan/keseluruhan", label: "Margin keseluruhan" },
   { href: "/laporan/margin", label: "Margin per barang" },
+  { href: "/laporan/terlaris", label: "Barang Fast Moving & Slow Moving" },
 ];
 
 export function LaporanTabs() {
