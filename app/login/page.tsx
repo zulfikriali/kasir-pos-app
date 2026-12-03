@@ -29,11 +29,7 @@ export default function LoginPage() {
       </form>
       {/* Atribusi ikon (syarat lisensi gratis Icons8) */}
       <p className="absolute bottom-3 left-0 right-0 px-4 text-center text-xs text-slate-500 dark:text-slate-400">
-        Ikon{" "}
-        <a target="_blank" rel="noopener noreferrer" href="https://icons8.com/icon/h3USDbkfsNWM/dollar-bag" className="underline">
-          Dollar Bag
-        </a>{" "}
-        dan keranjang belanja oleh{" "}
+        Ikon oleh{" "}
         <a target="_blank" rel="noopener noreferrer" href="https://icons8.com" className="underline">
           Icons8
         </a>
