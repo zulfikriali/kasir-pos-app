@@ -3,10 +3,12 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { voidSale } from "@/actions/sales";
+import { PrintDirectButton } from "@/components/PrintDirect";
 import { Button, inputCls } from "@/components/ui";
+import type { ReceiptLine } from "@/lib/receipt";
 
-export function PrintButton() {
-  return <Button onClick={() => window.print()}>Cetak</Button>;
+export function DirectPrintButton({ lines }: { lines: ReceiptLine[] }) {
+  return <PrintDirectButton getLines={() => lines} label="Cetak" />;
 }
 
 export function VoidButton({ saleId }: { saleId: number }) {

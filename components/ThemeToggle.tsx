@@ -42,18 +42,6 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
     return () => mq.removeEventListener("change", onChange);
   }, [theme]);
 
-  // Cetak struk selalu terang agar hemat tinta dan terbaca
-  useEffect(() => {
-    const before = () => document.documentElement.classList.remove("dark");
-    const after = () => apply(read());
-    window.addEventListener("beforeprint", before);
-    window.addEventListener("afterprint", after);
-    return () => {
-      window.removeEventListener("beforeprint", before);
-      window.removeEventListener("afterprint", after);
-    };
-  }, []);
-
   const change = (v: Theme) => {
     try {
       localStorage.setItem(KEY, v);

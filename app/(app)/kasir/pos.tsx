@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { checkout } from "@/actions/sales";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
+import { checkout, getReceiptLines } from "@/actions/sales";
+import { PrintDirectButton, PrinterStatus } from "@/components/PrintDirect";
 import { Button, inputCls } from "@/components/ui";
 import { computeDiscount, type DiscountType } from "@/lib/discount";
 import { formatRupiah } from "@/lib/format";
+import { getAutoPrint, printerSupported, printLines, setAutoPrint, subscribePrinter } from "@/lib/printer";
 
 type P = {
   id: number;
@@ -44,6 +46,9 @@ export function Pos({ products }: { products: P[] }) {
   const [done, setDone] = useState<{ id: number; invoiceNo: string; change: number } | null>(null);
   const [pending, startTransition] = useTransition();
   const searchRef = useRef<HTMLInputElement>(null);
+  const autoPrint = useSyncExternalStore(subscribePrinter, getAutoPrint, () => false);
+  const canPrint = useSyncExternalStore(() => () => {}, printerSupported, () => false);
+  const [autoNote, setAutoNote] = useState<{ ok: boolean; text: string } | null>(null);
   const cartRef = useRef<HTMLElement>(null);
   const [cartInView, setCartInView] = useState(false);
   const focusSearch = () => {
@@ -144,10 +149,23 @@ export function Pos({ products }: { products: P[] }) {
       });
       if (res.ok) {
         setDone({ id: res.saleId, invoiceNo: res.invoiceNo, change: Math.max(change, 0) });
+        setAutoNote(null);
+        if (autoPrint) void autoPrintSale(res.saleId);
       } else {
         setError(res.error);
       }
     });
+  }
+
+  // Cetak otomatis: tanpa membuka daftar printer (printer yang pernah dipilih disambung ulang diam-diam)
+  async function autoPrintSale(saleId: number) {
+    try {
+      const receiptLines = await getReceiptLines(saleId);
+      const ok = receiptLines ? await printLines(receiptLines, false) : false;
+      setAutoNote(ok ? { ok: true, text: "Struk dicetak." } : { ok: false, text: "Printer belum tersambung. Ketuk Cetak." });
+    } catch {
+      setAutoNote({ ok: false, text: "Gagal mencetak otomatis. Ketuk Cetak." });
+    }
   }
 
   const canPay = lines.length > 0 && paidAmount >= total && !pending;
@@ -389,6 +407,16 @@ export function Pos({ products }: { products: P[] }) {
           </div>
         )}
 
+        {canPrint && (
+          <div className="space-y-2 border-t pt-3">
+            <PrinterStatus />
+            <label className="flex cursor-pointer items-center gap-2 py-1 text-sm">
+              <input type="checkbox" checked={autoPrint} onChange={(e) => setAutoPrint(e.target.checked)} className="size-5 accent-emerald-600 lg:size-4" />
+              Cetak struk otomatis setelah bayar
+            </label>
+          </div>
+        )}
+
         {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
         <div className="flex gap-2">
           <Button variant="ghost" onClick={reset} disabled={pending || lines.length === 0}>
@@ -423,13 +451,19 @@ export function Pos({ products }: { products: P[] }) {
             {method === "tunai" && (
               <p className="text-xl font-bold text-emerald-700 dark:text-emerald-400">Kembalian {formatRupiah(done.change)}</p>
             )}
+            {autoNote && (
+              <p className={`text-sm ${autoNote.ok ? "text-emerald-700 dark:text-emerald-400" : "text-amber-700 dark:text-amber-400"}`} role="status">
+                {autoNote.text}
+              </p>
+            )}
+            {canPrint && <PrintDirectButton getLines={() => getReceiptLines(done.id)} label="Cetak" />}
             <div className="flex gap-2">
               <Link
                 href={`/riwayat/${done.id}`}
                 target="_blank"
-                className="flex-1 rounded-lg border px-4 py-2 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800"
+                className="flex-1 rounded-lg border px-4 py-2.5 text-sm font-medium hover:bg-slate-100 sm:py-2 dark:hover:bg-slate-800"
               >
-                Cetak struk
+                Lihat struk
               </Link>
               <Button
                 className="flex-1"
