@@ -30,7 +30,44 @@ export function UserManager({ users, meId }: { users: U[]; meId: number }) {
       </div>
       {error && <p className="rounded-lg bg-red-50 dark:bg-red-950/50 p-3 text-sm text-red-600 dark:text-red-400">{error}</p>}
 
-      <div className="overflow-x-auto rounded-xl border bg-white dark:bg-slate-900">
+      {/* HP: satu kartu per akun */}
+      <ul className="space-y-2 md:hidden">
+        {users.map((u) => (
+          <li key={u.id} className={`rounded-xl border bg-white p-3 dark:bg-slate-900 ${u.active ? "" : "opacity-50"}`}>
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <div className="font-semibold">
+                  {u.name} {u.id === meId && <span className="text-xs font-normal text-slate-400">(Anda)</span>}
+                </div>
+                <div className="text-sm text-slate-500 dark:text-slate-400">{u.username}</div>
+              </div>
+              <div className="flex shrink-0 gap-1.5 text-xs font-medium">
+                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 capitalize text-slate-600 dark:bg-slate-800 dark:text-slate-300">{u.role}</span>
+                <span
+                  className={`rounded-full px-2.5 py-0.5 ${
+                    u.active
+                      ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400"
+                      : "bg-red-50 text-red-600 dark:bg-red-950/50 dark:text-red-400"
+                  }`}
+                >
+                  {u.active ? "Aktif" : "Nonaktif"}
+                </span>
+              </div>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Button variant="ghost" className="flex-1" onClick={() => setModal({ kind: "edit", user: u })}>Edit</Button>
+              <Button variant="ghost" className="flex-1" onClick={() => setModal({ kind: "password", user: u })}>Reset password</Button>
+              {u.id !== meId && (
+                <Button variant={u.active ? "danger" : "ghost"} className="w-full" onClick={() => toggle(u)}>
+                  {u.active ? "Nonaktifkan" : "Aktifkan"}
+                </Button>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      <div className="hidden overflow-x-auto rounded-xl border bg-white md:block dark:bg-slate-900">
         <table className="w-full text-sm">
           <thead className="bg-slate-50 dark:bg-slate-800 text-left text-slate-500 dark:text-slate-400">
             <tr>
@@ -74,8 +111,8 @@ export function UserManager({ users, meId }: { users: U[]; meId: number }) {
 
 function Modal({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="fixed inset-0 z-10 flex items-center justify-center bg-black/40 p-4">
-      <div className="w-full max-w-sm space-y-3 rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-xl">
+    <div className="fixed inset-0 z-10 flex overflow-y-auto bg-black/40 p-3 sm:p-4">
+      <div className="m-auto w-full max-w-sm space-y-3 rounded-2xl bg-white p-4 shadow-xl sm:p-6 dark:bg-slate-900">
         <h3 className="text-lg font-bold">{title}</h3>
         {children}
       </div>

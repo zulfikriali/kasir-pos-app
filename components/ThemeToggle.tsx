@@ -54,24 +54,41 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
     };
   }, []);
 
+  const change = (v: Theme) => {
+    try {
+      localStorage.setItem(KEY, v);
+    } catch {
+      /* penyimpanan diblokir: tema tetap berlaku untuk sesi ini */
+    }
+    window.dispatchEvent(new Event(EVENT));
+  };
+  const ORDER: Theme[] = ["system", "light", "dark"];
+  const NAME = { system: "Sistem", light: "Terang", dark: "Gelap" } as const;
+  const ICON = { system: "🖥️", light: "☀️", dark: "🌙" } as const;
+
   return (
-    <select
-      value={theme}
-      onChange={(e) => {
-        try {
-          localStorage.setItem(KEY, e.target.value);
-        } catch {
-          /* penyimpanan diblokir: tema tetap berlaku untuk sesi ini */
-        }
-        window.dispatchEvent(new Event(EVENT));
-      }}
-      aria-label="Tema tampilan"
-      title="Tema tampilan"
-      className={`rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm dark:border-slate-600 dark:bg-slate-900 ${className}`}
-    >
-      <option value="system">Tema: Sistem</option>
-      <option value="light">Tema: Terang</option>
-      <option value="dark">Tema: Gelap</option>
-    </select>
+    <>
+      {/* HP: satu tombol ketuk-untuk-ganti agar hemat tempat */}
+      <button
+        type="button"
+        onClick={() => change(ORDER[(ORDER.indexOf(theme) + 1) % 3])}
+        aria-label={`Tema: ${NAME[theme]}. Ketuk untuk ganti`}
+        title={`Tema: ${NAME[theme]}`}
+        className={`rounded-md border border-slate-300 bg-white px-3 py-2 text-base leading-none sm:hidden dark:border-slate-600 dark:bg-slate-900 ${className}`}
+      >
+        {ICON[theme]}
+      </button>
+      <select
+        value={theme}
+        onChange={(e) => change(e.target.value as Theme)}
+        aria-label="Tema tampilan"
+        title="Tema tampilan"
+        className={`hidden rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm sm:block dark:border-slate-600 dark:bg-slate-900 ${className}`}
+      >
+        <option value="system">Tema: Sistem</option>
+        <option value="light">Tema: Terang</option>
+        <option value="dark">Tema: Gelap</option>
+      </select>
+    </>
   );
 }

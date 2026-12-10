@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes, InputHTMLAttributes } from "react";
 
 export const inputCls =
-  "w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20";
+  "w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-2.5 text-base outline-none sm:py-2 sm:text-sm focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20";
 
 export function Button({
   variant = "primary",
@@ -16,7 +16,7 @@ export function Button({
   return (
     <button
       {...props}
-      className={`rounded-lg px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed ${styles} ${className}`}
+      className={`rounded-lg px-4 py-2.5 text-sm font-medium transition sm:py-2 disabled:cursor-not-allowed ${styles} ${className}`}
     />
   );
 }

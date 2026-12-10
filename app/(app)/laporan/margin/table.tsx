@@ -239,7 +239,7 @@ export function MarginTable({ rows, hari, initialFilter }: { rows: Row[]; hari: 
         <table className="w-full text-sm">
           <thead className="bg-slate-50 text-left text-slate-500 dark:bg-slate-800 dark:text-slate-400">
             <tr>
-              <th className="p-3">Barang</th>
+              <th className="p-3 sticky left-0 z-[1] shadow-[1px_0_0_0_rgb(226_232_240)] dark:shadow-[1px_0_0_0_rgb(51_65_85)] bg-slate-50 dark:bg-slate-800">Barang</th>
               <th className="p-3 text-right">Harga jual</th>
               <th className="p-3 text-right">Modal</th>
               <th className="p-3 text-right">Margin</th>
@@ -265,7 +265,7 @@ export function MarginTable({ rows, hari, initialFilter }: { rows: Row[]; hari: 
                 />
               ) : (
                 <tr key={r.id}>
-                  <td className="p-3">
+                  <td className="p-3 sticky left-0 z-[1] shadow-[1px_0_0_0_rgb(226_232_240)] dark:shadow-[1px_0_0_0_rgb(51_65_85)] bg-white dark:bg-slate-900">
                     <div className="font-medium">{r.name}</div>
                     <div className="text-xs text-slate-500 dark:text-slate-400">{[r.category, r.sku].filter(Boolean).join(" · ")}</div>
                   </td>
