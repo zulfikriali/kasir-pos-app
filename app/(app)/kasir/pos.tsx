@@ -162,9 +162,9 @@ export function Pos({ products }: { products: P[] }) {
     try {
       const receiptLines = await getReceiptLines(saleId);
       const ok = receiptLines ? await printLines(receiptLines, false) : false;
-      setAutoNote(ok ? { ok: true, text: "Struk dicetak." } : { ok: false, text: "Printer belum tersambung. Ketuk Cetak langsung." });
+      setAutoNote(ok ? { ok: true, text: "Struk dicetak." } : { ok: false, text: "Printer belum tersambung. Ketuk Cetak." });
     } catch {
-      setAutoNote({ ok: false, text: "Gagal mencetak otomatis. Ketuk Cetak langsung." });
+      setAutoNote({ ok: false, text: "Gagal mencetak otomatis. Ketuk Cetak." });
     }
   }
 
@@ -456,7 +456,7 @@ export function Pos({ products }: { products: P[] }) {
                 {autoNote.text}
               </p>
             )}
-            {canPrint && <PrintDirectButton getLines={() => getReceiptLines(done.id)} label="Cetak langsung" />}
+            {canPrint && <PrintDirectButton getLines={() => getReceiptLines(done.id)} label="Cetak" />}
             <div className="flex gap-2">
               <Link
                 href={`/riwayat/${done.id}`}

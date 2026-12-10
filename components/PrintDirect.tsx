@@ -11,10 +11,10 @@ export function usePrinter() {
   return useSyncExternalStore(subscribePrinter, getPrinterState, () => SERVER_STATE);
 }
 
-/** Tombol "Cetak langsung": kirim struk ke printer Bluetooth. Pertama kali membuka daftar printer. */
+/** Tombol "Cetak": kirim struk ke printer Bluetooth. Pertama kali membuka daftar printer. */
 export function PrintDirectButton({
   getLines,
-  label = "Cetak langsung",
+  label = "Cetak",
   variant = "primary",
   className = "",
 }: {

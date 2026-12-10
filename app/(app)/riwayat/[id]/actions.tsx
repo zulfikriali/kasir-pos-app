@@ -8,11 +8,7 @@ import { Button, inputCls } from "@/components/ui";
 import type { ReceiptLine } from "@/lib/receipt";
 
 export function DirectPrintButton({ lines }: { lines: ReceiptLine[] }) {
-  return <PrintDirectButton getLines={() => lines} label="Cetak langsung" />;
-}
-
-export function PrintButton() {
-  return <Button onClick={() => window.print()}>Cetak biasa</Button>;
+  return <PrintDirectButton getLines={() => lines} label="Cetak" />;
 }
 
 export function VoidButton({ saleId }: { saleId: number }) {

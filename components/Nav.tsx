@@ -22,7 +22,7 @@ export function Nav({ session }: { session: SessionPayload }) {
     { href: "/akun", label: "Akun", phoneOnly: true },
   ];
   return (
-    <header className="no-print border-b bg-white dark:bg-slate-900">
+    <header className="border-b bg-white dark:bg-slate-900">
       {/* Layar lebar (>= 1024 px): satu baris. Tablet tegak dan HP: menu pindah ke baris kedua dan bisa digeser. */}
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-1.5 px-4 py-2 sm:py-3 lg:gap-x-6">
         <Link href="/" className="flex min-w-0 items-center gap-2 text-base font-bold text-emerald-700 sm:text-lg dark:text-emerald-400">

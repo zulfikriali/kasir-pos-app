@@ -6,7 +6,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <>
       <Nav session={session} />
-      <main className="mx-auto max-w-7xl p-4 print:max-w-none print:p-0">{children}</main>
+      <main className="mx-auto max-w-7xl p-4">{children}</main>
     </>
   );
 }

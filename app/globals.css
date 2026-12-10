@@ -11,30 +11,3 @@
   .dark *, .dark ::after, .dark ::before { border-color: var(--color-slate-700); }
   .dark { color-scheme: dark; }
 }
-
-/* Ukuran halaman struk (lebar 58 mm, tinggi mengikuti isi) ditentukan di halaman struk,
-   karena Chromium tidak mendukung "size: 58mm auto". @page tidak boleh berada di dalam @media. */
-@page {
-  margin: 0;
-}
-
-@media print {
-  html, body { margin: 0 !important; padding: 0 !important; }
-  .no-print { display: none !important; }
-  /* Struk: area cetak 48 mm di tengah kertas (sisi kiri-kanan dibiarkan kosong agar tidak terpotong).
-     32 kolom x 1,5 mm = 48 mm; lebar huruf monospace = 0,6 x ukuran huruf, jadi 1,5 mm / 0,6 = 2,5 mm. */
-  .receipt {
-    width: 48mm !important;
-    max-width: none !important;
-    margin: 0 auto !important;
-    padding: 3mm 0 8mm !important;
-    border: 0 !important;
-    border-radius: 0 !important;
-    background: #fff !important;
-    color: #000 !important;
-    opacity: 1 !important;
-    font-size: 2.5mm !important;
-    line-height: 3.25mm !important; /* tetap: tinggi halaman struk dihitung dari jumlah baris x 3,25 mm */
-  }
-  body { background: #fff !important; }
-}
