@@ -128,8 +128,8 @@ export default async function TerlarisPage({
             <table className="w-full text-sm">
               <thead className="bg-slate-50 text-left text-slate-500 dark:bg-slate-800 dark:text-slate-300">
                 <tr>
-                  <th className="p-3">#</th>
-                  <th className="p-3">Barang</th>
+                  <th className="hidden p-3 sm:table-cell">#</th>
+                  <th className="p-3 sticky left-0 z-[1] shadow-[1px_0_0_0_rgb(226_232_240)] dark:shadow-[1px_0_0_0_rgb(51_65_85)] bg-slate-50 dark:bg-slate-800">Barang</th>
                   <th className="p-3 text-right">Terjual</th>
                   <th className="p-3 text-right">Penjualan</th>
                   <th className="p-3 text-right">Keuntungan</th>
@@ -143,8 +143,8 @@ export default async function TerlarisPage({
                   const m = r.noCost || r.revenue <= 0 ? null : (r.profit / r.revenue) * 100;
                   return (
                     <tr key={r.id}>
-                      <td className="p-3 text-slate-500">{i + 1}</td>
-                      <td className="p-3">
+                      <td className="hidden p-3 text-slate-500 sm:table-cell">{i + 1}</td>
+                      <td className="p-3 sticky left-0 z-[1] shadow-[1px_0_0_0_rgb(226_232_240)] dark:shadow-[1px_0_0_0_rgb(51_65_85)] bg-white dark:bg-slate-900">
                         <div className="font-medium">{r.name}</div>
                         <div className="text-xs text-slate-500 dark:text-slate-400">{r.category ?? "—"}</div>
                       </td>
@@ -209,7 +209,7 @@ export default async function TerlarisPage({
             <table className="w-full text-sm">
               <thead className="bg-slate-50 text-left text-slate-500 dark:bg-slate-800 dark:text-slate-300">
                 <tr>
-                  <th className="p-3">Barang</th>
+                  <th className="p-3 sticky left-0 z-[1] shadow-[1px_0_0_0_rgb(226_232_240)] dark:shadow-[1px_0_0_0_rgb(51_65_85)] bg-slate-50 dark:bg-slate-800">Barang</th>
                   <th className="p-3 text-right">Stok</th>
                   <th className="p-3 text-right">Modal tertahan</th>
                   <th className="p-3">Terakhir terjual</th>
@@ -218,7 +218,7 @@ export default async function TerlarisPage({
               <tbody className="divide-y">
                 {dead.map((d) => (
                   <tr key={d.id}>
-                    <td className="p-3">
+                    <td className="p-3 sticky left-0 z-[1] shadow-[1px_0_0_0_rgb(226_232_240)] dark:shadow-[1px_0_0_0_rgb(51_65_85)] bg-white dark:bg-slate-900">
                       <div className="font-medium">{d.name}</div>
                       <div className="text-xs text-slate-500 dark:text-slate-400">{d.category}</div>
                     </td>

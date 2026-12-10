@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { checkout } from "@/actions/sales";
 import { Button, inputCls } from "@/components/ui";
 import { computeDiscount, type DiscountType } from "@/lib/discount";
@@ -44,6 +44,20 @@ export function Pos({ products }: { products: P[] }) {
   const [done, setDone] = useState<{ id: number; invoiceNo: string; change: number } | null>(null);
   const [pending, startTransition] = useTransition();
   const searchRef = useRef<HTMLInputElement>(null);
+  const cartRef = useRef<HTMLElement>(null);
+  const [cartInView, setCartInView] = useState(false);
+  const focusSearch = () => {
+    if (window.matchMedia("(pointer: fine)").matches) searchRef.current?.focus();
+  };
+  useEffect(focusSearch, []);
+  // Bilah keranjang di HP disembunyikan saat keranjang sudah terlihat
+  useEffect(() => {
+    const el = cartRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setCartInView(e.isIntersecting), { threshold: 0.15 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   const byId = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
   const categories = useMemo(() => ["Semua", ...new Set(products.map((p) => p.category))], [products]);
@@ -100,7 +114,7 @@ export function Pos({ products }: { products: P[] }) {
     setMethod("tunai");
     setError(null);
     setQuery("");
-    searchRef.current?.focus();
+    focusSearch();
   }
 
   // Enter pada kolom pencarian: tambahkan produk dengan SKU/barcode persis sama (scanner barcode)
@@ -140,8 +154,8 @@ export function Pos({ products }: { products: P[] }) {
   const quick = [...new Set([total, 10000, 20000, 50000, 100000].filter((n) => n >= total && n > 0))].slice(0, 4);
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[1fr_380px]">
-      <section className="space-y-3">
+    <div className={`grid gap-4 lg:grid-cols-[1fr_380px] ${lines.length > 0 ? "pb-20 lg:pb-0" : ""}`}>
+      <section className="min-w-0 space-y-3">
         <input
           ref={searchRef}
           value={query}
@@ -149,14 +163,13 @@ export function Pos({ products }: { products: P[] }) {
           onKeyDown={(e) => e.key === "Enter" && onSearchEnter()}
           placeholder="Cari produk atau scan barcode…"
           className={inputCls}
-          autoFocus
         />
-        <div className="flex flex-wrap gap-2">
+        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 [&::-webkit-scrollbar]:hidden">
           {categories.map((c) => (
             <button
               key={c}
               onClick={() => setCategory(c)}
-              className={`rounded-full border px-3 py-1 text-sm ${
+              className={`shrink-0 rounded-full border px-3.5 py-1.5 text-sm sm:px-3 sm:py-1 ${
                 c === category ? "border-emerald-600 bg-emerald-600 text-white" : "bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800"
               }`}
             >
@@ -172,9 +185,14 @@ export function Pos({ products }: { products: P[] }) {
                 key={p.id}
                 disabled={out}
                 onClick={() => add(p)}
-                className="rounded-xl border bg-white dark:bg-slate-900 p-3 text-left shadow-sm transition hover:border-emerald-500 disabled:opacity-40"
+                className="relative rounded-xl border bg-white p-3 text-left shadow-sm transition hover:border-emerald-500 active:scale-[0.98] disabled:opacity-40 dark:bg-slate-900"
               >
-                <div className="line-clamp-2 min-h-10 text-sm font-medium">{p.name}</div>
+                {cart[p.id] > 0 && (
+                  <span className="absolute right-2 top-2 rounded-full bg-emerald-600 px-2 py-0.5 text-xs font-bold text-white">
+                    {cart[p.id]}
+                  </span>
+                )}
+                <div className="line-clamp-2 min-h-10 pr-7 text-sm font-medium">{p.name}</div>
                 <div className="mt-1 font-semibold text-emerald-700 dark:text-emerald-400">
                   {formatRupiah(priceOf(p))}
                   {priceOf(p) !== p.price && (
@@ -195,7 +213,7 @@ export function Pos({ products }: { products: P[] }) {
         </div>
       </section>
 
-      <aside className="h-fit space-y-3 rounded-2xl border bg-white dark:bg-slate-900 p-4 shadow-sm lg:sticky lg:top-4">
+      <aside id="keranjang" ref={cartRef} className="h-fit scroll-mt-3 space-y-3 rounded-2xl border bg-white dark:bg-slate-900 p-4 shadow-sm lg:sticky lg:top-4">
         <div className="grid grid-cols-2 gap-2" role="group" aria-label="Jenis pembeli">
           {(["umum", "tengkulak"] as Buyer[]).map((b) => (
             <button
@@ -205,7 +223,7 @@ export function Pos({ products }: { products: P[] }) {
                 setDeliveryFeeText(""); // arti angka biaya antar berbeda (tetap vs per item)
               }}
               aria-pressed={buyer === b}
-              className={`rounded-lg border py-2 text-sm ${
+              className={`rounded-lg border py-2.5 text-sm lg:py-2 ${
                 buyer === b
                   ? "border-emerald-600 bg-emerald-50 font-semibold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400"
                   : "hover:bg-slate-100 dark:hover:bg-slate-800"
@@ -224,15 +242,15 @@ export function Pos({ products }: { products: P[] }) {
                 <div className="text-slate-500 dark:text-slate-400">{formatRupiah(priceOf(p))}</div>
               </div>
               <div className="flex items-center gap-1">
-                <button onClick={() => setQty(p, qty - 1)} className="size-7 rounded border hover:bg-slate-100 dark:hover:bg-slate-800">−</button>
+                <button onClick={() => setQty(p, qty - 1)} className="size-9 rounded border text-lg hover:bg-slate-100 lg:size-7 lg:text-base dark:hover:bg-slate-800">−</button>
                 <input
                   type="number"
                   min={0}
                   value={qty}
                   onChange={(e) => setQty(p, Number(e.target.value))}
-                  className="w-12 rounded border py-1 text-center"
+                  className="w-12 rounded border bg-white py-1.5 text-center text-base lg:py-1 lg:text-sm dark:bg-slate-900"
                 />
-                <button onClick={() => setQty(p, qty + 1)} className="size-7 rounded border hover:bg-slate-100 dark:hover:bg-slate-800">+</button>
+                <button onClick={() => setQty(p, qty + 1)} className="size-9 rounded border text-lg hover:bg-slate-100 lg:size-7 lg:text-base dark:hover:bg-slate-800">+</button>
               </div>
               <div className="w-20 text-right font-medium">{formatRupiah(priceOf(p) * qty)}</div>
             </li>
@@ -242,7 +260,7 @@ export function Pos({ products }: { products: P[] }) {
 
         <div className="space-y-2 border-t pt-3 text-sm">
           <Row label="Subtotal" value={formatRupiah(subtotal)} />
-          <label className="flex cursor-pointer items-center gap-2 font-medium">
+          <label className="flex cursor-pointer items-center gap-2 py-1 font-medium">
             <input
               type="checkbox"
               checked={discountOn}
@@ -250,7 +268,7 @@ export function Pos({ products }: { products: P[] }) {
                 setDiscountOn(e.target.checked);
                 if (!e.target.checked) setDiscountText("");
               }}
-              className="size-4 accent-emerald-600"
+              className="size-5 accent-emerald-600 lg:size-4"
             />
             Diskon
           </label>
@@ -296,7 +314,7 @@ export function Pos({ products }: { products: P[] }) {
               )}
             </div>
           )}
-          <label className="flex cursor-pointer items-center gap-2 font-medium">
+          <label className="flex cursor-pointer items-center gap-2 py-1 font-medium">
             <input
               type="checkbox"
               checked={delivery}
@@ -304,7 +322,7 @@ export function Pos({ products }: { products: P[] }) {
                 setDelivery(e.target.checked);
                 if (!e.target.checked) setDeliveryFeeText("");
               }}
-              className="size-4 accent-emerald-600"
+              className="size-5 accent-emerald-600 lg:size-4"
             />
             Kirim / diantar
           </label>
@@ -341,7 +359,7 @@ export function Pos({ products }: { products: P[] }) {
             <button
               key={m}
               onClick={() => setMethod(m)}
-              className={`rounded-lg border py-2 text-sm capitalize ${
+              className={`rounded-lg border py-2.5 text-sm capitalize lg:py-2 ${
                 m === method ? "border-emerald-600 bg-emerald-50 dark:bg-emerald-950 font-semibold text-emerald-700 dark:text-emerald-400" : "hover:bg-slate-100 dark:hover:bg-slate-800"
               }`}
             >
@@ -362,7 +380,7 @@ export function Pos({ products }: { products: P[] }) {
             />
             <div className="flex flex-wrap gap-2">
               {quick.map((n) => (
-                <button key={n} onClick={() => setPaid(n)} className="rounded border px-2 py-1 text-xs hover:bg-slate-100 dark:hover:bg-slate-800">
+                <button key={n} onClick={() => setPaid(n)} className="rounded border px-3 py-2 text-sm hover:bg-slate-100 lg:px-2 lg:py-1 lg:text-xs dark:hover:bg-slate-800">
                   {n === total ? "Uang pas" : formatRupiah(n)}
                 </button>
               ))}
@@ -382,9 +400,23 @@ export function Pos({ products }: { products: P[] }) {
         </div>
       </aside>
 
+      {/* HP: ringkasan keranjang menempel di bawah; ketuk untuk menggulir ke keranjang */}
+      {lines.length > 0 && !cartInView && !done && (
+        <div className="fixed inset-x-0 bottom-0 z-10 border-t bg-white/95 p-3 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] backdrop-blur lg:hidden dark:bg-slate-900/95">
+          <button
+            type="button"
+            onClick={() => cartRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
+            className="flex w-full items-center justify-between gap-3 rounded-xl bg-emerald-600 px-4 py-3 text-white active:bg-emerald-700"
+          >
+            <span className="text-sm font-medium">🛒 {totalQty} item · Lihat keranjang</span>
+            <span className="text-base font-bold">{formatRupiah(total)}</span>
+          </button>
+        </div>
+      )}
+
       {done && (
-        <div className="fixed inset-0 z-10 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-sm space-y-3 rounded-2xl bg-white dark:bg-slate-900 p-6 text-center shadow-xl">
+        <div className="fixed inset-0 z-10 flex overflow-y-auto bg-black/40 p-3 sm:p-4">
+          <div className="m-auto w-full max-w-sm space-y-3 rounded-2xl bg-white p-5 text-center shadow-xl sm:p-6 dark:bg-slate-900">
             <div className="text-4xl">✅</div>
             <h3 className="text-lg font-bold">Transaksi berhasil</h3>
             <p className="text-sm text-slate-500 dark:text-slate-400">{done.invoiceNo}</p>

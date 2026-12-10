@@ -76,8 +76,8 @@ export function ImportModal({ onClose }: { onClose: () => void }) {
   const hiddenOk = preview ? Math.max(preview.counts.ok - MAX_SHOWN_OK, 0) : 0;
 
   return (
-    <div className="fixed inset-0 z-10 flex items-center justify-center bg-black/40 p-4">
-      <div className="flex max-h-[90vh] w-full max-w-3xl flex-col gap-3 rounded-2xl bg-white p-6 shadow-xl dark:bg-slate-900">
+    <div className="fixed inset-0 z-10 flex overflow-y-auto bg-black/40 p-3 sm:p-4">
+      <div className="m-auto flex max-h-[90dvh] w-full max-w-3xl flex-col gap-3 rounded-2xl bg-white p-4 shadow-xl sm:p-6 dark:bg-slate-900">
         <h3 className="text-lg font-bold">Impor produk dari Excel</h3>
 
         {!result && (

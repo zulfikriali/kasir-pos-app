@@ -23,23 +23,83 @@ export function ProductManager({ products, categories }: { products: Product[]; 
 
   return (
     <div className="space-y-4">
-      <div className="flex gap-3">
+      <div className="flex flex-wrap gap-2 sm:gap-3">
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Cari produk…"
-          className={`${inputCls} max-w-sm`}
+          className={`${inputCls} sm:max-w-sm sm:flex-1`}
         />
-        <Button variant="ghost" className="ml-auto" onClick={() => setShowImport(true)}>
-          Impor Excel
-        </Button>
-        <Button variant="ghost" onClick={() => setShowCategories(true)}>
-          Kategori
-        </Button>
-        <Button onClick={() => setEditing("new")}>+ Tambah produk</Button>
+        <div className="flex w-full gap-2 sm:ml-auto sm:w-auto sm:gap-3">
+          <Button variant="ghost" className="flex-1 sm:flex-none" onClick={() => setShowImport(true)}>
+            Impor Excel
+          </Button>
+          <Button variant="ghost" className="flex-1 sm:flex-none" onClick={() => setShowCategories(true)}>
+            Kategori
+          </Button>
+          <Button className="flex-1 sm:flex-none" onClick={() => setEditing("new")}>
+            + Tambah
+          </Button>
+        </div>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border bg-white dark:bg-slate-900">
+      {/* HP: satu kartu per produk */}
+      <ul className="space-y-2 md:hidden">
+        {list.map((p) => (
+          <li key={p.id} className={`rounded-xl border bg-white p-3 dark:bg-slate-900 ${p.active ? "" : "opacity-50"}`}>
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <div className="font-semibold">{p.name}</div>
+                <div className="text-xs text-slate-500 dark:text-slate-400">
+                  {p.category} · {p.sku ?? "tanpa kode"}
+                </div>
+              </div>
+              <div
+                className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                  p.trackStock && p.stock <= 5
+                    ? "bg-red-50 text-red-600 dark:bg-red-950/50 dark:text-red-400"
+                    : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                }`}
+              >
+                {p.trackStock ? `Stok ${p.stock}` : "Tanpa stok"}
+              </div>
+            </div>
+            <dl className="mt-2 grid grid-cols-3 gap-2 text-sm">
+              <div>
+                <dt className="text-xs text-slate-500 dark:text-slate-400">Harga jual</dt>
+                <dd className="font-semibold">{formatRupiah(p.price)}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-slate-500 dark:text-slate-400">Tengkulak</dt>
+                <dd>{p.tengkulakPrice != null ? formatRupiah(p.tengkulakPrice) : "—"}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-slate-500 dark:text-slate-400">Modal</dt>
+                <dd>{p.cost > 0 ? formatRupiah(p.cost) : <span className="text-amber-700 dark:text-amber-400">kosong</span>}</dd>
+              </div>
+            </dl>
+            <div className="mt-3 flex gap-2">
+              <Button variant="ghost" className="flex-1" onClick={() => setEditing(p)}>
+                Edit
+              </Button>
+              <Button
+                variant={p.active ? "danger" : "ghost"}
+                className="flex-1"
+                onClick={() => startTransition(() => setProductActive(p.id, !p.active))}
+              >
+                {p.active ? "Nonaktifkan" : "Aktifkan"}
+              </Button>
+            </div>
+          </li>
+        ))}
+        {list.length === 0 && (
+          <li className="rounded-xl border bg-white p-8 text-center text-sm text-slate-500 dark:bg-slate-900 dark:text-slate-400">
+            Belum ada produk.
+          </li>
+        )}
+      </ul>
+
+      <div className="hidden overflow-x-auto rounded-xl border bg-white md:block dark:bg-slate-900">
         <table className="w-full text-sm">
           <thead className="bg-slate-50 dark:bg-slate-800 text-left text-slate-500 dark:text-slate-400">
             <tr>
@@ -124,8 +184,8 @@ function ProductForm({
   }, [state, onClose]);
 
   return (
-    <div className="fixed inset-0 z-10 flex items-center justify-center bg-black/40 p-4">
-      <form action={action} className="w-full max-w-md space-y-3 rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-xl">
+    <div className="fixed inset-0 z-10 flex overflow-y-auto bg-black/40 p-3 sm:p-4">
+      <form action={action} className="m-auto w-full max-w-md space-y-3 rounded-2xl bg-white p-4 shadow-xl sm:p-6 dark:bg-slate-900">
         <h3 className="text-lg font-bold">{product ? "Edit produk" : "Tambah produk"}</h3>
         {product && <input type="hidden" name="id" value={product.id} />}
         <Field label="Nama produk" name="name" defaultValue={v?.name ?? product?.name} required />
@@ -251,8 +311,8 @@ function CategoryAdd({
 function CategoryModal({ categories, onClose }: { categories: CategoryRow[]; onClose: () => void }) {
   const [added, setAdded] = useState<string | null>(null);
   return (
-    <div className="fixed inset-0 z-10 flex items-center justify-center bg-black/40 p-4">
-      <div className="flex max-h-[85vh] w-full max-w-lg flex-col gap-3 rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-xl">
+    <div className="fixed inset-0 z-10 flex overflow-y-auto bg-black/40 p-3 sm:p-4">
+      <div className="m-auto flex max-h-[90dvh] w-full max-w-lg flex-col gap-3 rounded-2xl bg-white p-4 shadow-xl sm:p-6 dark:bg-slate-900">
         <h3 className="text-lg font-bold">Jenis kategori</h3>
         <CategoryAdd onAdded={setAdded} />
         {added && <p className="text-sm text-emerald-700 dark:text-emerald-400">Kategori &ldquo;{added}&rdquo; ditambahkan.</p>}

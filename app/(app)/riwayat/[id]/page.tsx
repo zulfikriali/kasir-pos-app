@@ -60,7 +60,7 @@ export default async function StrukPage({ params }: { params: Promise<{ id: stri
 
   return (
     <div className="mx-auto max-w-xs space-y-3 print:max-w-none">
-      <div className="no-print flex justify-end gap-2">
+      <div className="no-print flex gap-2 sm:justify-end [&>*]:flex-1 sm:[&>*]:flex-none">
         {session.role === "admin" && sale.status === "selesai" && <VoidButton saleId={sale.id} />}
         <PrintButton />
       </div>
@@ -75,7 +75,7 @@ export default async function StrukPage({ params }: { params: Promise<{ id: stri
       <style>{`@page { size: ${RECEIPT_PAPER_MM}mm ${pageHeightMm}mm; margin: 0; }`}</style>
       {/* Struk dirender dari baris teks berlebar tetap (lib/receipt.ts): sama persis dengan yang dikirim ke printer */}
       <div
-        className={`receipt rounded-lg border bg-white p-4 font-mono text-xs leading-snug text-slate-900 dark:bg-slate-900 dark:text-slate-100 ${sale.status === "batal" ? "opacity-60" : ""}`}
+        className={`receipt mx-auto rounded-lg border bg-white p-4 font-mono text-xs leading-snug text-slate-900 dark:bg-slate-900 dark:text-slate-100 ${sale.status === "batal" ? "opacity-60" : ""}`}
         style={{ width: `calc(${RECEIPT_COLS}ch + 2rem + 2px)`, maxWidth: "100%" }} /* isi 32 kolom + padding kiri-kanan + garis tepi */
       >
         {receipt.map((l, i) => (

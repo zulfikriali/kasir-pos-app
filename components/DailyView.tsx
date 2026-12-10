@@ -75,7 +75,7 @@ export function DailyView({ series, hari }: { series: DayPoint[]; hari: number }
             <thead className="bg-slate-50 text-left text-slate-500 dark:bg-slate-800 dark:text-slate-400">
               <tr>
                 {["Tanggal", "Transaksi", "Pendapatan", "Biaya antar", "Keuntungan"].map((h, i) => (
-                  <th key={h} className={`p-3 ${i > 0 ? "text-right" : ""}`}>
+                  <th key={h} className={`p-3 ${i > 0 ? "text-right" : "sticky left-0 z-[1] shadow-[1px_0_0_0_rgb(226_232_240)] dark:shadow-[1px_0_0_0_rgb(51_65_85)] bg-slate-50 dark:bg-slate-800"}`}>
                     {h}
                   </th>
                 ))}
@@ -84,7 +84,7 @@ export function DailyView({ series, hari }: { series: DayPoint[]; hari: number }
             <tbody className="divide-y">
               {withSales.map((d) => (
                 <tr key={d.day}>
-                  <td className="p-3">{long(d.day)}</td>
+                  <td className="p-3 sticky left-0 z-[1] shadow-[1px_0_0_0_rgb(226_232_240)] dark:shadow-[1px_0_0_0_rgb(51_65_85)] bg-white dark:bg-slate-900">{long(d.day)}</td>
                   <td className="p-3 text-right">{d.trx}</td>
                   <td className="p-3 text-right">{formatRupiah(d.revenue)}</td>
                   <td className="p-3 text-right">{formatRupiah(d.deliveryFee)}</td>
