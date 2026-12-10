@@ -31,7 +31,52 @@ export default async function RiwayatPage() {
   return (
     <div className="space-y-3">
       <h1 className="text-xl font-bold">Riwayat transaksi</h1>
-      <div className="overflow-x-auto rounded-xl border bg-white dark:bg-slate-900">
+
+      {/* HP: satu kartu per transaksi; seluruh kartu bisa diketuk */}
+      <ul className="space-y-2 md:hidden">
+        {rows.map((r) => (
+          <li key={r.id}>
+            <Link
+              href={`/riwayat/${r.id}`}
+              className="block rounded-xl border bg-white p-3 active:bg-slate-50 dark:bg-slate-900 dark:active:bg-slate-800"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="font-semibold">{r.invoiceNo}</div>
+                  <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                    {formatDateTime(r.createdAt)} · {r.cashier ?? "—"} · <span className="capitalize">{r.paymentMethod}</span>
+                  </div>
+                </div>
+                <div className={`shrink-0 text-right font-bold ${r.status === "batal" ? "text-slate-400 line-through" : ""}`}>
+                  {formatRupiah(r.total)}
+                </div>
+              </div>
+              <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                {r.status === "batal" ? (
+                  <span className="rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-600 dark:bg-red-950/50 dark:text-red-400">Dibatalkan</span>
+                ) : (
+                  <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400">Selesai</span>
+                )}
+                {r.buyerType === "tengkulak" && (
+                  <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-950 dark:text-amber-300">Tengkulak</span>
+                )}
+                {r.delivery && (
+                  <span className="rounded-full bg-sky-50 px-2 py-0.5 text-xs font-medium text-sky-700 dark:bg-sky-950 dark:text-sky-300">
+                    Diantar {formatRupiah(r.deliveryFee)}
+                  </span>
+                )}
+                <span className="ml-auto text-xs font-medium text-emerald-700 dark:text-emerald-400">Lihat struk ›</span>
+              </div>
+            </Link>
+          </li>
+        ))}
+        {rows.length === 0 && (
+          <li className="rounded-xl border bg-white p-8 text-center text-sm text-slate-500 dark:bg-slate-900 dark:text-slate-400">
+            Belum ada transaksi.
+          </li>
+        )}
+      </ul>
+      <div className="hidden overflow-x-auto rounded-xl border bg-white md:block dark:bg-slate-900">
         <table className="w-full text-sm">
           <thead className="bg-slate-50 dark:bg-slate-800 text-left text-slate-500 dark:text-slate-400">
             <tr>

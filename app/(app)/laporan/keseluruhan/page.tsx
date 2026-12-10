@@ -203,7 +203,7 @@ export default async function KeseluruhanPage({ searchParams }: { searchParams: 
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-left text-slate-500 dark:bg-slate-800 dark:text-slate-400">
               <tr>
-                <th className="p-3" rowSpan={2}>Kategori</th>
+                <th className="p-3 sticky left-0 z-[1] shadow-[1px_0_0_0_rgb(226_232_240)] dark:shadow-[1px_0_0_0_rgb(51_65_85)] bg-slate-50 dark:bg-slate-800" rowSpan={2}>Kategori</th>
                 <th className="border-l p-2 text-center" colSpan={3}>Penjualan nyata ({hari} hari)</th>
                 <th className="border-l p-2 text-center" colSpan={3}>Stok sekarang</th>
               </tr>
@@ -219,7 +219,7 @@ export default async function KeseluruhanPage({ searchParams }: { searchParams: 
             <tbody className="divide-y">
               {rows.map((c) => (
                 <tr key={c.name}>
-                  <td className="p-3 font-medium">{c.name}</td>
+                  <td className="p-3 font-medium sticky left-0 z-[1] shadow-[1px_0_0_0_rgb(226_232_240)] dark:shadow-[1px_0_0_0_rgb(51_65_85)] bg-white dark:bg-slate-900">{c.name}</td>
                   <td className="border-l p-2 text-right whitespace-nowrap">
                     {c.gross > 0 ? formatRupiah(c.gross) : "—"}
                     {c.gross > 0 && <div className="text-xs text-slate-500 dark:text-slate-400">{share(c.gross, curItems.gross)} dari total</div>}
@@ -245,7 +245,7 @@ export default async function KeseluruhanPage({ searchParams }: { searchParams: 
             {rows.length > 0 && (
               <tfoot className="bg-slate-50 font-semibold dark:bg-slate-800">
                 <tr>
-                  <td className="p-3">Total</td>
+                  <td className="p-3 sticky left-0 z-[1] shadow-[1px_0_0_0_rgb(226_232_240)] dark:shadow-[1px_0_0_0_rgb(51_65_85)] bg-slate-50 dark:bg-slate-800">Total</td>
                   <td className="border-l p-2 text-right">{formatRupiah(curItems.gross)}</td>
                   <td className="p-2 text-right">{formatRupiah(profit)}</td>
                   <td className="p-2 text-right">{pct(margin)}</td>

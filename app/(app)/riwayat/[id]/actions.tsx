@@ -35,8 +35,8 @@ export function VoidButton({ saleId }: { saleId: number }) {
         Batalkan transaksi
       </Button>
       {open && (
-        <div className="fixed inset-0 z-10 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-sm space-y-3 rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-xl">
+        <div className="fixed inset-0 z-10 flex overflow-y-auto bg-black/40 p-3 sm:p-4">
+          <div className="m-auto w-full max-w-sm space-y-3 rounded-2xl bg-white p-4 shadow-xl sm:p-6 dark:bg-slate-900">
             <h3 className="text-lg font-bold">Batalkan transaksi?</h3>
             <p className="text-sm text-slate-600 dark:text-slate-300">
               Stok barang akan dikembalikan dan transaksi tidak dihitung di laporan. Tindakan ini tidak bisa
