@@ -1,19 +1,9 @@
-import { asc, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/auth";
-import { db, schema } from "@/lib/db";
 import { formatDateTime } from "@/lib/format";
-import { buildReceipt } from "@/lib/receipt";
-import { PrintButton, VoidButton } from "./actions";
-import {
-  RECEIPT_COLS,
-  RECEIPT_LINE_MM,
-  RECEIPT_PAD_MM,
-  RECEIPT_PAPER_MM,
-  STORE_ADDRESS,
-  STORE_NAME,
-  STORE_PHONE,
-} from "@/lib/config";
+import { loadSaleReceipt } from "@/lib/sale-receipt";
+import { DirectPrintButton, PrintButton, VoidButton } from "./actions";
+import { RECEIPT_COLS, RECEIPT_LINE_MM, RECEIPT_PAD_MM, RECEIPT_PAPER_MM } from "@/lib/config";
 
 export const dynamic = "force-dynamic";
 
@@ -22,46 +12,16 @@ export default async function StrukPage({ params }: { params: Promise<{ id: stri
   const id = Number((await params).id);
   if (!Number.isInteger(id)) notFound();
 
-  const [sale] = await db.select().from(schema.sales).where(eq(schema.sales.id, id));
-  if (!sale) notFound();
-  if (session.role !== "admin" && sale.userId !== session.userId) notFound();
-
-  const items = await db
-    .select()
-    .from(schema.saleItems)
-    .where(eq(schema.saleItems.saleId, id))
-    .orderBy(asc(schema.saleItems.id));
-
-  const receipt = buildReceipt(
-    {
-      storeName: STORE_NAME,
-      address: STORE_ADDRESS,
-      phone: STORE_PHONE,
-      createdAt: sale.createdAt,
-      invoiceNo: sale.invoiceNo,
-      buyerType: sale.buyerType,
-      status: sale.status,
-      voidReason: sale.voidReason,
-      items,
-      subtotal: sale.subtotal,
-      discount: sale.discount,
-      discountPercent: sale.discountPercent,
-      delivery: sale.delivery,
-      deliveryFee: sale.deliveryFee,
-      deliveryUnitFee: sale.deliveryUnitFee,
-      total: sale.total,
-      paid: sale.paid,
-      change: sale.change,
-      paymentMethod: sale.paymentMethod,
-    },
-    RECEIPT_COLS,
-  );
+  const loaded = await loadSaleReceipt(id, session);
+  if (!loaded) notFound();
+  const { sale, lines: receipt } = loaded;
   const pageHeightMm = Math.ceil(receipt.length * RECEIPT_LINE_MM + RECEIPT_PAD_MM);
 
   return (
     <div className="mx-auto max-w-xs space-y-3 print:max-w-none">
       <div className="no-print flex gap-2 sm:justify-end [&>*]:flex-1 sm:[&>*]:flex-none">
         {session.role === "admin" && sale.status === "selesai" && <VoidButton saleId={sale.id} />}
+        <DirectPrintButton lines={receipt} />
         <PrintButton />
       </div>
       {sale.status === "batal" && (

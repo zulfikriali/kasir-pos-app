@@ -6,6 +6,8 @@ import { z } from "zod";
 import { requireAdmin, requireSession } from "@/lib/auth";
 import { computeDiscount } from "@/lib/discount";
 import { db, schema } from "@/lib/db";
+import { loadSaleReceipt } from "@/lib/sale-receipt";
+import type { ReceiptLine } from "@/lib/receipt";
 
 const checkoutSchema = z.object({
   items: z
@@ -186,4 +188,12 @@ export async function voidSale(
   revalidatePath("/");
   revalidatePath("/produk");
   return { ok: true };
+}
+
+/** Baris struk untuk cetak langsung ke printer (kasir hanya boleh transaksinya sendiri). */
+export async function getReceiptLines(saleId: number): Promise<ReceiptLine[] | null> {
+  const session = await requireSession();
+  if (!Number.isInteger(saleId)) return null;
+  const r = await loadSaleReceipt(saleId, session);
+  return r ? r.lines : null;
 }
