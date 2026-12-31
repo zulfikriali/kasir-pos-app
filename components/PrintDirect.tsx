@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui";
 import type { ReceiptLine } from "@/lib/receipt";
-import { connectPrinter, disconnectPrinter, getPrinterState, printerSupported, printLines, subscribePrinter, type PrinterState } from "@/lib/printer";
+import { autoConnectPrinter, connectPrinter, disconnectPrinter, getPrinterState, printerSupported, printLines, subscribePrinter, type PrinterState } from "@/lib/printer";
 
-const SERVER_STATE: PrinterState = { status: "none", name: null, error: null };
+const SERVER_STATE: PrinterState = { status: "none", name: null, error: null, remembers: null };
 
 export function usePrinter() {
   return useSyncExternalStore(subscribePrinter, getPrinterState, () => SERVER_STATE);
@@ -67,6 +67,14 @@ export function PrinterStatus() {
     printerSupported,
     () => false,
   );
+  // Sambung otomatis ke printer yang pernah dipilih saat layar dibuka dan saat tab kembali aktif
+  useEffect(() => {
+    if (!supported) return;
+    autoConnectPrinter();
+    const onVisible = () => document.visibilityState === "visible" && autoConnectPrinter();
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [supported]);
   if (!supported) return null;
   const ready = printer.status === "ready";
   return (
@@ -98,6 +106,16 @@ export function PrinterStatus() {
         >
           Sambung printer
         </button>
+      )}
+      {printer.remembers === false && (
+        <details className="w-full text-xs text-slate-500 dark:text-slate-400">
+          <summary className="cursor-pointer">Kenapa printer harus dipilih lagi setelah halaman dimuat ulang?</summary>
+          <p className="mt-1">
+            Chrome di perangkat ini belum menyimpan izin Bluetooth untuk situs. Aktifkan sekali: ketik <b>chrome://flags</b> di kolom alamat, cari
+            &ldquo;<b>Use the new permissions backend for Web Bluetooth</b>&rdquo; (atau &ldquo;enable-web-bluetooth-new-permissions-backend&rdquo;),
+            ubah ke <b>Enabled</b>, lalu tekan Relaunch. Sesudah itu printer cukup dipilih satu kali.
+          </p>
+        </details>
       )}
     </div>
   );
